@@ -3,6 +3,7 @@ import { createInput } from './input.js';
 import { SynthAudio } from './audio.js';
 import { createWorld, startRun, stepWorld, continueLoop } from './world.js';
 import { renderGame } from './render.js';
+import { clearCombatText } from './feel.js';
 
 const canvas = document.querySelector('#game');
 const input = createInput(canvas), audio = new SynthAudio();
@@ -71,7 +72,9 @@ function frame(now) {
   const elapsed = Math.min(0.08, Math.max(0, (now - previous) / 1000)); previous = now;
   if (!replay.manual) {
     lag = Math.min(lag + elapsed, FIXED * 5);
+    const previousMode = world.mode;
     const controls = handleControls();
+    if (world.mode !== previousMode && world.mode !== 'playing') clearCombatText(world);
     if (controls) {
       pendingControls = { ...controls, dash: pendingControls.dash || controls.dash, nova: pendingControls.nova || controls.nova, choice: controls.choice ?? pendingControls.choice };
       while (lag >= FIXED) {

@@ -1,6 +1,6 @@
 // Twelve stackable upgrades. The three-card draft uses a separate seeded stream.
 import { clamp } from './config.js';
-import { announce } from './feel.js';
+import { announce, clearCombatText } from './feel.js';
 export const UPGRADES = [
   { id: 'rapid', name: 'RAPID FIRE', tag: 'OFFENSE', icon: '»', color: '#65edff', description: 'Fire 25% faster.', detail: 'More sparks. More first strikes.', max: 4 },
   { id: 'twin', name: 'TWIN SHOT', tag: 'OFFENSE', icon: 'Ⅱ', color: '#ff91ce', description: '+1 projectile per volley.', detail: 'A second chance to start a chain.', max: 3 },
@@ -16,6 +16,7 @@ export const UPGRADES = [
   { id: 'blessing', name: 'CORE BLESSING', tag: 'DEFENSE', icon: '+', color: '#ffd88a', description: '+1 maximum life. Heal one life.', detail: 'The last star gives a little back.', max: 2 },
 ];
 export function draftUpgrades(world) {
+  clearCombatText(world);
   let pool = UPGRADES.filter(upgrade => world.mods[upgrade.id] < upgrade.max);
   if (pool.length < 3) {
     const recycled = UPGRADES.filter(upgrade => !pool.some(item => item.id === upgrade.id)).map(upgrade => ({

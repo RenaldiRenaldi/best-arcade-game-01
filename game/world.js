@@ -2,7 +2,7 @@
 // 8 enemy types · 5 weapons · 12 upgrades · 3 bosses · 10 waves/loop · chain x16 · 3 lives.
 import { ARENA, clamp, distance, segmentDistance, angleTo } from './config.js';
 import { randomStream } from './random.js';
-import { createFeel, updateFeel, impact, announce, notice } from './feel.js';
+import { createFeel, updateFeel, impact, announce, notice, clearCombatText } from './feel.js';
 import { burst, floatText, chainLink, trail, updateParticles } from './particles.js';
 import { updateEnemies, splitEnemy, ENEMY_TYPES } from './enemies.js';
 import { updateTitan } from './bosses.js';
@@ -126,7 +126,7 @@ export function hitPlayer(world, cause, source) {
   if (source && !source.boss && source.type !== undefined && !source.dead) world.damageEnemy(source, 100, 'revenge');
   if (p.lives <= 0) {
     world.mode = 'over'; world.audio.effect('over'); world.saveBest();
-    announce(world, '', '', 0);
+    clearCombatText(world);
   }
   return true;
 }

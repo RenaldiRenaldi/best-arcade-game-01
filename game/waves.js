@@ -2,11 +2,12 @@
 import { ARENA, TAU, clamp } from './config.js';
 import { spawnEnemy } from './enemies.js';
 import { spawnTitan } from './bosses.js';
-import { announce } from './feel.js';
+import { announce, clearCombatText } from './feel.js';
 import { draftUpgrades } from './upgrades.js';
 import { unlockWeapon } from './weapons.js';
 export const WAVE_NAMES = ['FIRST LIGHT', 'THREAD THE DARK', 'ORBITAL DECAY', 'THE SPIRAL TIGHTENS', 'A HOLLOW SUN', 'CHAIN REACTION', 'CROSS THE SILENCE', 'THE MIRROR SWARM', 'EDGE OF INFINITY', 'THE HUNGRY VOID'];
 export function beginWave(world) {
+  clearCombatText(world);
   world.waveTime = 0; world.waveClearTime = 0; world.spawnQueue = []; world.hostile = [];
   world.combo = 0; world.comboTime = 0;
   world.player.invulnerable = Math.max(world.player.invulnerable, 1.3);
@@ -47,7 +48,7 @@ export function updateWaves(world, dt) {
       world.score += 1000 * world.wave; world.lastUnlock = unlockWeapon(world);
       world.hostile = []; world.player.invulnerable = 2;
       if (world.wave === 10 && !world.loopWon) {
-        world.loopWon = true; world.mode = 'victory'; world.audio.effect('victory'); world.saveBest();
+        clearCombatText(world); world.loopWon = true; world.mode = 'victory'; world.audio.effect('victory'); world.saveBest();
       } else draftUpgrades(world);
     }
   } else world.waveClearTime = 0;

@@ -264,7 +264,10 @@ function drawEffects(ctx, world) {
     else { ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); }
     ctx.stroke(); ctx.restore();
   }
-  for (const label of world.labels) text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), shadow: label.color, blur: 10 });
+  if (world.mode === 'playing') for (const label of world.labels) {
+    if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 860 && label.y + label.size > 260 && label.y - label.size < 370) continue;
+    text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), shadow: label.color, blur: 6 });
+  }
   for (const drop of world.pickups) {
     ctx.save(); ctx.translate(drop.x, drop.y); ctx.rotate(world.time * 1.5); polygon(ctx, 0, 0, 6, 4, 0, '#ffd88a', true, 1.4); ctx.restore();
   }
@@ -288,14 +291,15 @@ function drawHud(ctx, world) {
   text(ctx, 'SCORE', 640, 18, 10, '#9ba9c3', { align: 'center', weight: 700 });
   text(ctx, displayScore, 629, 51, 31, '#fff0ca', { align: 'right', weight: 800, shadow: '#ffd88a', blur: 12 });
   const multiplier = '×' + world.multiplier;
-  rounded(ctx, 642, 35, 78, 32, 14, 'rgba(255,216,138,.11)', world.multiplier >= 4 ? 'rgba(255,216,138,.65)' : 'rgba(255,255,255,.19)', 1);
-  text(ctx, multiplier, 681, 52, 19, world.multiplier >= 4 ? '#ffd88a' : '#fff0ca', { align: 'center', weight: 800, shadow: world.multiplier >= 4 ? '#ffd88a' : undefined });
+  rounded(ctx, 642, 30, 96, 43, 14, 'rgba(255,216,138,.17)', '#bda469', 1.5);
+  text(ctx, multiplier, 690, 51, 29, '#ffd88a', { align: 'center', weight: 800, shadow: '#ffd88a', blur: 8 });
+  text(ctx, 'RISK', 690, 94, 10, '#ffd88a', { align: 'center', weight: 800 });
   for (let i = 0; i < 4; i++) {
     const active = world.multiplier >= 8 || i < Math.floor(world.grazeCharge * 4);
-    rounded(ctx, 646 + i * 18, 72, 13, 3, 1.5, active ? '#65edff' : '#2a3554');
+    rounded(ctx, 651 + i * 22, 79, 13, 3, 1.5, active ? '#65edff' : '#2a3554');
   }
   const best = 'BEST ' + world.stats.maxChain;
-  text(ctx, best, 640, 94, 10, world.stats.maxChain >= 10 ? '#ffd88a' : '#91a0bd', { align: 'center', weight: 700 });
+  text(ctx, best, 574, 94, 10, world.stats.maxChain >= 10 ? '#ffd88a' : '#91a0bd', { align: 'center', weight: 700 });
   text(ctx, 'LIVES', 1023, 20, 9, '#94a2be', { weight: 700 });
   for (let i = 0; i < p.maxLives; i++) drawHeart(ctx, 1082 + i * 30, 31, i < p.lives, i < p.lives ? '#ff7296' : '#45455f');
   text(ctx, p.lives + ' / ' + p.maxLives, 1231, 32, 13, '#fff0ca', { align: 'right', weight: 700 });
@@ -371,12 +375,13 @@ function drawBossBanner(ctx, world) {
 }
 function drawChainCallout(ctx, world) {
   if (world.feel.chainTime <= 0) return;
-  const depth = world.feel.chainDepth, t = world.feel.chainTime, scale = 1 + Math.sin((1.8 - t) * 8) * 0.03;
-  ctx.save(); ctx.translate(clamp(world.feel.lastChainX, 205, 1075), clamp(world.feel.lastChainY - 43, 220, 570)); ctx.scale(scale, scale);
-  text(ctx, 'CHAIN ×' + depth + '!', 0, 0, 24 + Math.min(15, depth), depth >= 8 ? '#fff0ca' : '#91f6ff', {
-    align: 'center', alpha: Math.min(1, t * 1.6), weight: 900, shadow: depth >= 8 ? '#ffb956' : '#26dcff', blur: 19, stroke: '#080b22', strokeWidth: 5,
+  const depth = world.feel.chainDepth, t = world.feel.chainTime;
+  ctx.save(); ctx.globalAlpha = Math.min(1, t * 2);
+  rounded(ctx, 440, 278, 400, 76, 18, '#080b22', depth >= 8 ? '#bc9155' : '#32899b', 1.5);
+  text(ctx, 'CHAIN ×' + depth + '!', 640, 305, 36, depth >= 8 ? '#fff0ca' : '#91f6ff', {
+    align: 'center', weight: 900, shadow: depth >= 8 ? '#ffb956' : '#26dcff', blur: 12,
   });
-  if (depth >= 8) text(ctx, depth >= 16 ? 'MAXIMUM RESONANCE' : 'MEGA CHAIN', 0, 31, 10, '#ffd88a', { align: 'center', alpha: Math.min(1, t), weight: 800, shadow: '#ffae50' });
+  text(ctx, depth >= 16 ? 'MAXIMUM RESONANCE' : depth >= 8 ? 'MEGA CHAIN' : 'KEEP THE LIGHT MOVING', 640, 335, 11, '#ffd88a', { align: 'center', weight: 800 });
   ctx.restore();
 }
 function drawNotices(ctx, world) {
@@ -548,7 +553,8 @@ export function renderGame(canvas, world) {
     ctx.fillStyle = `rgba(255,226,166,${Math.min(0.09, world.feel.flash * 0.3)})`;
     ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
   }
-  ctx.restore(); drawHud(ctx, world); drawMiniChallenge(ctx, world); drawBossBanner(ctx, world); drawChainCallout(ctx, world); drawNotices(ctx, world);
+  ctx.restore(); drawHud(ctx, world); drawMiniChallenge(ctx, world);
+  if (world.mode === 'playing') { drawBossBanner(ctx, world); drawChainCallout(ctx, world); drawNotices(ctx, world); }
   if (world.mode === 'title') drawTitle(ctx, world);
   else if (world.mode === 'guide') drawFieldGuide(ctx, world);
   else if (world.mode === 'draft') drawDraft(ctx, world);

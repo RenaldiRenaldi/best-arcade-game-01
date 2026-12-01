@@ -7,6 +7,7 @@ import { fireWeapon } from '../game/weapons.js';
 import { UPGRADES, draftUpgrades, chooseUpgrade } from '../game/upgrades.js';
 import { spawnTitan, updateTitan } from '../game/bosses.js';
 import { randomStream } from '../game/random.js';
+import { floatText, updateParticles } from '../game/particles.js';
 const sound = { effect() {}, unlock() {} };
 function arena(seed = 1729) {
   const w = createWorld(sound, seed); w.mode = 'playing'; w.player.invulnerable = 0;
@@ -52,7 +53,9 @@ check('A hit resets risk and grants a real cooldown; fatal hit names its cause',
   w.hit('SNIPER BOLT', { x: 300, y: 200 }); w.hit('SECOND BOLT', {});
   assert.equal(w.player.lives, 2); assert.equal(w.multiplier, 1);
   w.player.invulnerable = 0; w.hit('ORBITER ORB', {});
+  w.labels.push({ text: 'old award' }); w.feel.chainTime = 1; w.feel.chainDepth = 16;
   w.player.invulnerable = 0; w.hit('HOLLOW STAR BURST', {});
+  assert.equal(w.labels.length, 0); assert.equal(w.feel.chainTime, 0); assert.equal(w.feel.chainDepth, 0);
   assert.equal(w.mode, 'over'); assert.equal(w.player.lives, 0); assert.equal(w.cause, 'HOLLOW STAR BURST');
 });
 check('NOVA pays half score, removes bullets and damages a Titan', () => {
@@ -78,7 +81,16 @@ check('All five weapons produce their distinct attacks', () => {
   }
 });
 check('Drafts offer three unique upgrades, respect max ranks and continue', () => {
-  const w = arena(); draftUpgrades(w);
+  const w = arena();
+  for (let i = 0; i < 30; i++) floatText(w, 640, 300, '+1,000', '#fff', 24);
+  assert.ok(w.labels.length > 0 && w.labels.length < 30);
+  for (let frame = 0; frame < 55; frame++) {
+    for (const a of w.labels) for (const b of w.labels) if (a !== b) assert.ok(Math.abs(a.x-b.x) >= (a.width+b.width)/2 || Math.abs(a.y-b.y) >= (a.size+b.size)/2+12);
+    updateParticles(w, 1/60);
+  }
+  w.feel.chainTime = 1; w.feel.chainDepth = 16;
+  draftUpgrades(w);
+  assert.equal(w.labels.length, 0); assert.equal(w.feel.chainTime, 0); assert.equal(w.feel.chainDepth, 0);
   assert.equal(new Set(w.draft.map(c => c.id)).size, 3);
   assert.equal(chooseUpgrade(w, 0), false);
   w.draftAge = 1; const id = w.draft[0].id; assert.equal(chooseUpgrade(w, 0), true);

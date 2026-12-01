@@ -118,7 +118,7 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
       stepWorld(w, dt, controls);
       if (target === 'cover' && w.wave === 6 && observations.at(-1)?.chain !== w.feel.chainDepth) observations.push({ time: w.waveTime, chain: w.feel.chainDepth, links: w.links.length, particles: w.particles.length, enemies: w.enemies.length });
       if (target === 'boss' && w.wave === 5 && w.boss && w.boss.hp < w.boss.maxHp * 0.8 && w.hostile.filter(s => Math.hypot(s.x - w.boss.x, s.y - w.boss.y) > 90).length > 6) break;
-      if (target === 'cover' && w.wave === 6 && w.feel.chainDepth === 12 && w.links.length >= 1 && w.particles.length > 70) break;
+      if (target === 'cover' && w.wave === 6 && w.feel.chainDepth === 16 && w.links.length >= 1 && w.particles.length > 70) break;
       if (target === 'draft' && w.mode === 'draft' && w.wave >= 6 && w.draftAge >= 0.25) break;
       if (w.mode === 'over' || w.mode === 'victory') break;
     }
@@ -128,7 +128,7 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
       weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, observations };
   }, target);
   const names = { cover: '01-chain.jpg', boss: '02-titan.jpg', draft: '03-draft.jpg', over: '04-signal-lost.jpg' };
-  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 12 : target === 'boss' ? state.boss === 'HOLLOW STAR' : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
+  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 16 : target === 'boss' ? state.boss === 'HOLLOW STAR' : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
   if (!valid) throw new Error('Capture condition missed: ' + JSON.stringify(state));
   const path = resolve('screenshots', names[target]);
   await page.screenshot({ path, type: 'jpeg', quality: 89 }); captures.push({ path: 'screenshots/' + names[target], ...state });

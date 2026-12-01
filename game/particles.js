@@ -11,8 +11,18 @@ export function burst(world, x, y, color, count = 22, power = 1) {
   if (world.particles.length > 1800) world.particles.splice(0, world.particles.length - 1800);
 }
 export function floatText(world, x, y, text, color, size = 19) {
-  world.labels.push({ x, y, text, color, size, life: 1.2, max: 1.2 });
-  if (world.labels.length > 70) world.labels.shift();
+  // Reserve the fixed callout zone, including drift and screen-shake margins.
+  const width = text.length * size * 0.65 + 20;
+  x = Math.max(60 + width / 2, Math.min(1220 - width / 2, x));
+  y = Math.max(185, Math.min(600, y));
+  for (let attempt = 0; attempt < 14; attempt++) {
+    if (x + width / 2 > 420 && x - width / 2 < 860 && y > 250 && y < 410) y = 410;
+    const occupied = world.labels.some(label => label.life > 0.15 && Math.abs(label.x - x) < (width + label.width) / 2 && Math.abs(label.y - y) < (size + label.size) / 2 + 12);
+    if (!occupied) { world.labels.push({ x, y, text, color, size, width, life: 0.9, max: 0.9 }); return; }
+    y += size + 15;
+    if (y > 605) { y = 205; x = Math.max(120, Math.min(1160, x + (attempt % 2 ? -180 : 180))); }
+  }
+  // A crowded cluster keeps its existing readable awards instead of piling on.
 }
 export function chainLink(world, a, b, depth) {
   world.links.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, depth, life: 0.55, max: 0.55 });

@@ -6,6 +6,10 @@ export function createFeel() {
 export function announce(world, title, subtitle = '', duration = 2.5) {
   Object.assign(world.feel, { banner: title, sub: subtitle, bannerTime: duration });
 }
+export function clearCombatText(world) {
+  world.labels.length = 0;
+  Object.assign(world.feel, { chainTime: 0, chainDepth: 0, banner: '', sub: '', bannerTime: 0, notices: [] });
+}
 export function impact(world, strength = 4, hit = false) {
   world.feel.shake = Math.max(world.feel.shake, strength);
   world.feel.flash = Math.max(world.feel.flash, strength * 0.012);

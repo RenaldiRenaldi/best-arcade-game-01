@@ -62,17 +62,17 @@
     {
       "path": "screenshots/01-chain.jpg",
       "target": "cover",
-      "frame": 2513,
+      "frame": 2692,
       "wave": 6,
       "mode": "playing",
-      "score": 443420,
+      "score": 453820,
       "lives": 4,
       "maxLives": 4,
-      "chain": 12,
+      "chain": 16,
       "multiplier": 1,
       "weapon": 0,
       "stats": {
-        "kills": 202,
+        "kills": 206,
         "maxChain": 16,
         "bestMultiplier": 1,
         "grazes": 1,
@@ -80,8 +80,8 @@
         "novaKills": 45,
         "titans": 1,
         "waves": 5,
-        "shots": 683,
-        "scoreFromChains": 420510,
+        "shots": 699,
+        "scoreFromChains": 430910,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
@@ -89,7 +89,7 @@
           14.750000000000313,
           9.883333333333404
         ],
-        "elapsed": 74.54166666665606
+        "elapsed": 75.28749999998871
       },
       "history": [
         {
@@ -116,7 +116,7 @@
       "observations": [
         {
           "time": 0,
-          "chain": 16,
+          "chain": 0,
           "links": 0,
           "particles": 20,
           "enemies": 0
@@ -197,19 +197,47 @@
           "links": 4,
           "particles": 954,
           "enemies": 15
+        },
+        {
+          "time": 9.004166666666476,
+          "chain": 13,
+          "links": 5,
+          "particles": 984,
+          "enemies": 14
+        },
+        {
+          "time": 9.504166666666448,
+          "chain": 14,
+          "links": 2,
+          "particles": 913,
+          "enemies": 22
+        },
+        {
+          "time": 9.620833333333108,
+          "chain": 15,
+          "links": 1,
+          "particles": 940,
+          "enemies": 21
+        },
+        {
+          "time": 9.737499999999768,
+          "chain": 16,
+          "links": 2,
+          "particles": 894,
+          "enemies": 20
         }
       ]
     },
     {
       "path": "screenshots/03-draft.jpg",
       "target": "draft",
-      "frame": 360,
+      "frame": 314,
       "wave": 6,
       "mode": "draft",
-      "score": 548175,
+      "score": 553550,
       "lives": 4,
       "maxLives": 4,
-      "chain": 16,
+      "chain": 0,
       "multiplier": 1,
       "weapon": 3,
       "stats": {
@@ -218,20 +246,20 @@
         "bestMultiplier": 1,
         "grazes": 1,
         "dashKills": 0,
-        "novaKills": 60,
+        "novaKills": 56,
         "titans": 1,
         "waves": 6,
-        "shots": 719,
-        "scoreFromChains": 519190,
+        "shots": 731,
+        "scoreFromChains": 524590,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
           18.550000000000228,
           14.750000000000313,
           9.883333333333404,
-          14.741666666666763
+          14.72083333333335
         ],
-        "elapsed": 80.29166666665573
+        "elapsed": 80.27083333332176
       },
       "history": [
         {
@@ -260,13 +288,13 @@
     {
       "path": "screenshots/04-signal-lost.jpg",
       "target": "over",
-      "frame": 1912,
+      "frame": 1914,
       "wave": 8,
       "mode": "over",
-      "score": 735310,
+      "score": 740460,
       "lives": 0,
       "maxLives": 4,
-      "chain": 1,
+      "chain": 0,
       "multiplier": 1,
       "weapon": 2,
       "stats": {
@@ -275,21 +303,21 @@
         "bestMultiplier": 2,
         "grazes": 6,
         "dashKills": 0,
-        "novaKills": 66,
+        "novaKills": 62,
         "titans": 1,
         "waves": 7,
-        "shots": 871,
-        "scoreFromChains": 697500,
+        "shots": 883,
+        "scoreFromChains": 702650,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
           18.550000000000228,
           14.750000000000313,
           9.883333333333404,
-          14.741666666666763,
-          18.61666666666689
+          14.72083333333335,
+          18.650000000000222
         ],
-        "elapsed": 111.89166666665393
+        "elapsed": 111.9041666666533
       },
       "history": [
         {
