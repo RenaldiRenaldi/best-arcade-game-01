@@ -1,0 +1,327 @@
+{
+  "viewport": [
+    1280,
+    720
+  ],
+  "source": "Direct browser captures from deterministic input replay, no image editing or staged score.",
+  "seed": 443424806,
+  "captures": [
+    {
+      "path": "screenshots/02-titan.jpg",
+      "target": "boss",
+      "frame": 3656,
+      "wave": 5,
+      "mode": "playing",
+      "score": 324655,
+      "lives": 4,
+      "maxLives": 4,
+      "chain": 7,
+      "multiplier": 1,
+      "weapon": 2,
+      "stats": {
+        "kills": 178,
+        "maxChain": 16,
+        "bestMultiplier": 1,
+        "grazes": 0,
+        "dashKills": 0,
+        "novaKills": 45,
+        "titans": 0,
+        "waves": 4,
+        "shots": 628,
+        "scoreFromChains": 307200,
+        "waveTimes": [
+          9.566666666666721,
+          12.800000000000216,
+          18.550000000000228,
+          14.750000000000313
+        ],
+        "elapsed": 59.883333333331215
+      },
+      "history": [
+        {
+          "wave": 1,
+          "upgrade": "SHIELD"
+        },
+        {
+          "wave": 2,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 3,
+          "upgrade": "CORE BLESSING"
+        },
+        {
+          "wave": 4,
+          "upgrade": "TWIN SHOT"
+        }
+      ],
+      "boss": "HOLLOW STAR",
+      "bossHp": 56,
+      "observations": []
+    },
+    {
+      "path": "screenshots/01-chain.jpg",
+      "target": "cover",
+      "frame": 2513,
+      "wave": 6,
+      "mode": "playing",
+      "score": 443420,
+      "lives": 4,
+      "maxLives": 4,
+      "chain": 12,
+      "multiplier": 1,
+      "weapon": 0,
+      "stats": {
+        "kills": 202,
+        "maxChain": 16,
+        "bestMultiplier": 1,
+        "grazes": 1,
+        "dashKills": 0,
+        "novaKills": 45,
+        "titans": 1,
+        "waves": 5,
+        "shots": 683,
+        "scoreFromChains": 420510,
+        "waveTimes": [
+          9.566666666666721,
+          12.800000000000216,
+          18.550000000000228,
+          14.750000000000313,
+          9.883333333333404
+        ],
+        "elapsed": 74.54166666665606
+      },
+      "history": [
+        {
+          "wave": 1,
+          "upgrade": "SHIELD"
+        },
+        {
+          "wave": 2,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 3,
+          "upgrade": "CORE BLESSING"
+        },
+        {
+          "wave": 4,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 5,
+          "upgrade": "TWIN SHOT"
+        }
+      ],
+      "observations": [
+        {
+          "time": 0,
+          "chain": 16,
+          "links": 0,
+          "particles": 20,
+          "enemies": 0
+        },
+        {
+          "time": 8.137499999999859,
+          "chain": 1,
+          "links": 0,
+          "particles": 146,
+          "enemies": 20
+        },
+        {
+          "time": 8.224999999999854,
+          "chain": 2,
+          "links": 1,
+          "particles": 221,
+          "enemies": 19
+        },
+        {
+          "time": 8.245833333333186,
+          "chain": 4,
+          "links": 3,
+          "particles": 286,
+          "enemies": 19
+        },
+        {
+          "time": 8.329166666666515,
+          "chain": 5,
+          "links": 4,
+          "particles": 376,
+          "enemies": 20
+        },
+        {
+          "time": 8.362499999999846,
+          "chain": 6,
+          "links": 5,
+          "particles": 439,
+          "enemies": 19
+        },
+        {
+          "time": 8.424999999999843,
+          "chain": 7,
+          "links": 6,
+          "particles": 511,
+          "enemies": 20
+        },
+        {
+          "time": 8.787499999999822,
+          "chain": 8,
+          "links": 5,
+          "particles": 810,
+          "enemies": 19
+        },
+        {
+          "time": 8.874999999999817,
+          "chain": 9,
+          "links": 4,
+          "particles": 866,
+          "enemies": 18
+        },
+        {
+          "time": 8.887499999999816,
+          "chain": 10,
+          "links": 4,
+          "particles": 902,
+          "enemies": 17
+        },
+        {
+          "time": 8.908333333333148,
+          "chain": 11,
+          "links": 5,
+          "particles": 927,
+          "enemies": 16
+        },
+        {
+          "time": 8.991666666666477,
+          "chain": 12,
+          "links": 4,
+          "particles": 954,
+          "enemies": 15
+        }
+      ]
+    },
+    {
+      "path": "screenshots/03-draft.jpg",
+      "target": "draft",
+      "frame": 360,
+      "wave": 6,
+      "mode": "draft",
+      "score": 548175,
+      "lives": 4,
+      "maxLives": 4,
+      "chain": 16,
+      "multiplier": 1,
+      "weapon": 3,
+      "stats": {
+        "kills": 239,
+        "maxChain": 16,
+        "bestMultiplier": 1,
+        "grazes": 1,
+        "dashKills": 0,
+        "novaKills": 60,
+        "titans": 1,
+        "waves": 6,
+        "shots": 719,
+        "scoreFromChains": 519190,
+        "waveTimes": [
+          9.566666666666721,
+          12.800000000000216,
+          18.550000000000228,
+          14.750000000000313,
+          9.883333333333404,
+          14.741666666666763
+        ],
+        "elapsed": 80.29166666665573
+      },
+      "history": [
+        {
+          "wave": 1,
+          "upgrade": "SHIELD"
+        },
+        {
+          "wave": 2,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 3,
+          "upgrade": "CORE BLESSING"
+        },
+        {
+          "wave": 4,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 5,
+          "upgrade": "TWIN SHOT"
+        }
+      ],
+      "observations": []
+    },
+    {
+      "path": "screenshots/04-signal-lost.jpg",
+      "target": "over",
+      "frame": 1912,
+      "wave": 8,
+      "mode": "over",
+      "score": 735310,
+      "lives": 0,
+      "maxLives": 4,
+      "chain": 1,
+      "multiplier": 1,
+      "weapon": 2,
+      "stats": {
+        "kills": 318,
+        "maxChain": 16,
+        "bestMultiplier": 2,
+        "grazes": 6,
+        "dashKills": 0,
+        "novaKills": 66,
+        "titans": 1,
+        "waves": 7,
+        "shots": 871,
+        "scoreFromChains": 697500,
+        "waveTimes": [
+          9.566666666666721,
+          12.800000000000216,
+          18.550000000000228,
+          14.750000000000313,
+          9.883333333333404,
+          14.741666666666763,
+          18.61666666666689
+        ],
+        "elapsed": 111.89166666665393
+      },
+      "history": [
+        {
+          "wave": 1,
+          "upgrade": "SHIELD"
+        },
+        {
+          "wave": 2,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 3,
+          "upgrade": "CORE BLESSING"
+        },
+        {
+          "wave": 4,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 5,
+          "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 6,
+          "upgrade": "RAPID FIRE"
+        },
+        {
+          "wave": 7,
+          "upgrade": "RAPID FIRE"
+        }
+      ],
+      "observations": []
+    }
+  ]
+}

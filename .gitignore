@@ -1,0 +1,7 @@
+out/
+out-verify/
+node_modules/
+transcripts*.tar.gz
+*.log
+playtest-results.json
+.DS_Store

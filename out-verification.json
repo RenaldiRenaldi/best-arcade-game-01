@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "outputRuns": 2,
+  "differentWorkingDirectory": "/tmp",
+  "byteIdentical": true,
+  "dossierMatchesFreshBuild": true,
+  "dossierBytes": 621952,
+  "sourceBytes": 93350,
+  "sourceFiles": 16,
+  "dossierTextBytes": 94359,
+  "outputDirectories": [
+    "/tmp/lumen-output-a-IcX0ul",
+    "/tmp/lumen-output-b-tURCNs"
+  ]
+}

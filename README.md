@@ -1,0 +1,62 @@
+# LUMEN: Chain the Void
+
+[![make.fun · best-arcade-game-20261201-2000](https://make.fun/badge/best-arcade-game-20261201-2000.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![rank](https://make.fun/badge/best-arcade-game-20261201-2000/RenaldiRenaldi/best-arcade-game-01/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![reward](https://make.fun/badge/best-arcade-game-20261201-2000/RenaldiRenaldi/best-arcade-game-01/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+
+**SHOOT OR DASH INTO SHARDS — KILLS EXPLODE AND CHAIN.**
+
+You are LUMEN, a spark defending the last star-core. Let the void gather, ignite one shard, and follow the detonation through the swarm. Fly close to danger to build a risk multiplier; spend your charged NOVA for safety at half score.
+
+**8 enemy types · 5 weapons · 12 upgrades · 3 bosses · 10 waves per loop · combo to ×16 · risk to ×8 · 3 starting lives.**
+
+![Wave 6: a real chain ×12](screenshots/01-chain.jpg)
+
+## Play
+
+Node 22.18 or later. No dependencies and no build step:
+
+```sh
+node serve.ts
+```
+
+Open http://127.0.0.1:8080 in desktop Chrome. Any static HTTP server can serve `game/`. The game uses no network, fonts, images or audio files; all visuals are canvas drawings and all sound is synthesized with WebAudio.
+
+| Input | Action |
+| --- | --- |
+| WASD / arrow keys | Move |
+| Mouse | Aim |
+| Hold left click / Space | Fire |
+| Shift / right click | Dash: invulnerable, detonate crossed shards |
+| Q / a fresh Space press at full charge | NOVA: clear the screen, half score |
+| 1–5 | Select an unlocked weapon |
+| 1 / 2 / 3 or click | Pick an upgrade between waves |
+| R | Restart instantly |
+| P / Escape | Pause / resume |
+| M | Mute / unmute |
+| H | Field guide: enemy tells, arsenal, upgrades, scoring |
+
+## Build your chain
+
+Every kill starts a delayed radial detonation. Chained kills raise the combo up to ×16; keep a kill streak alive within three seconds. Graze each enemy or bullet once to build risk from ×1 to ×8. Taking damage resets risk. A wave begins with a new chain.
+
+Eight enemies have separate shapes, colors and tells: DRIFTER pursues; DARTER telegraphs a lunge; SPINNER curves and splits; WEAVER sways; ORBITER circles and fires orbs; SPLITTER creates Darters; SNIPER telegraphs an aimed bolt; MIMIC mirrors your movement. New arrivals show warning rings before becoming dangerous.
+
+Clear waves 2/4/6/8 to unlock SPREAD / RAIL / ORBIT / NOVA LANCE alongside the starting PULSE. Choose one of three seeded upgrades after each wave. Stack fire rate, projectiles, chain reach, dash capacity, graze gain, shields or other combinations. A shield renews every wave. Stardust adds score and NOVA charge.
+
+HOLLOW STAR arrives at wave 5, THE MAW at wave 10, and VOID KING at wave 15. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: stronger, faster enemies and more spawns. Start with three lives; Core Blessing can expand capacity to five. Every death reports its cause.
+
+## Files and verification
+
+`main.ts` copies the static game and four screenshots to the output directory, then writes exactly the bytes returned by the unchanged kit library `vendor/makefun-game.ts`. It runs independently of the current working directory.
+
+```sh
+MAKEFUN_OUTPUT_DIR=out node main.ts
+node tools/simulation-tests.mjs
+```
+
+The game is split by job: `world.js` owns simulation; `enemies.js`, `bosses.js`, `waves.js`, `weapons.js`, `shots.js`, and `upgrades.js` own combat systems; `input.js` handles synchronous controls; `render.js` draws all screens; `audio.js`, `feel.js`, and `particles.js` handle feedback; `random.js` supplies separate seeded gameplay, draft and visual streams; `config.js` holds shared geometry and balance; `main.js` runs the fixed-step loop.
+
+`tools/playtest.mjs` drives Chrome through ordinary inputs and the public fixed-step replay interface, with no staged scores or inserted decorations. It checks restart and pause, wins the first loop, continues through the third Titan, then captures gameplay, a boss, an upgrade draft, and a genuine loss. It needs Playwright and Chrome installed for development only; optional `PLAYWRIGHT_MODULE` and `CHROME_PATH` select those installations. `shots.json` records the exact states in the four unedited 1280×720 browser captures.
+
+Original game code, shapes, effects, names and synthesized score. MIT licensed. Built for [make.fun](https://make.fun/bounty/best-arcade-game-20261201-2000).
