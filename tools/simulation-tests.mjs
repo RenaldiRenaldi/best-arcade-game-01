@@ -8,6 +8,7 @@ import { UPGRADES, draftUpgrades, chooseUpgrade } from '../game/upgrades.js';
 import { spawnTitan, updateTitan } from '../game/bosses.js';
 import { randomStream } from '../game/random.js';
 import { floatText, updateParticles } from '../game/particles.js';
+import { SHOP, buyItem, applyShop, shopStatus } from '../game/shop.js';
 const sound = { effect() {}, unlock() {} };
 function arena(seed = 1729) {
   const w = createWorld(sound, seed); w.mode = 'playing'; w.player.invulnerable = 0;
@@ -92,6 +93,7 @@ check('Drafts offer three unique upgrades, respect max ranks and continue', () =
   for (let frame = 0; frame < 55; frame++) {
     for (const a of w.labels) for (const b of w.labels) if (a !== b) assert.ok(Math.abs(a.x-b.x) >= (a.width+b.width)/2 || Math.abs(a.y-b.y) >= (a.size+b.size)/2+12);
     updateParticles(w, 1/60);
+    if (frame % 4 === 0) floatText(w, 340, 185, '+8,400', '#fff', 24);
   }
   w.feel.chainTime = 1; w.feel.chainDepth = 16;
   draftUpgrades(w);
@@ -118,5 +120,68 @@ check('A loop victory continues through the ordinary upgrade draft', () => {
   assert.equal(w.mode, 'draft'); w.draftAge = 1; chooseUpgrade(w, 0);
   assert.equal(w.wave, 11); assert.equal(w.mode, 'playing'); assert.equal(w.combo, 0);
   assert.equal(w.comboTime, 0); assert.ok(w.spawnQueue.length > 0);
+});
+check('Coins use capped chain depth; pickups pay two separately from score', () => {
+  const w = arena();
+  for (let i = 0; i < 16; i++) w.damageEnemy(spawnEnemy(w, 0, 100, 180, { instant: true, speed: 0 }), 1);
+  assert.equal(w.coins, 44); assert.equal(w.stats.coinsEarned, 44);
+  w.pickups = [{ x: w.player.x, y: w.player.y, vx: 0, vy: 0, life: 1 }];
+  const score = w.score; advance(w, 1);
+  assert.equal(w.coins, 46); assert.equal(w.score, score + 25);
+});
+check('A cleared wave pays ten coins once, including time spent in its draft', () => {
+  const w = arena(); w.spawnQueue = []; w.waveClearTime = 0; advance(w, 80);
+  assert.equal(w.mode, 'draft'); assert.equal(w.coins, 10);
+  advance(w, 120); assert.equal(w.coins, 10); assert.equal(w.stats.coinsEarned, 10);
+});
+check('Shop rejects insufficient funds and duplicates; spending preserves score', () => {
+  const w = arena(); draftUpgrades(w); w.draftAge = 1; w.coins = 9; w.score = 1234;
+  assert.equal(buyItem(w, 0), false); assert.equal(w.coins, 9);
+  w.coins = 10; assert.equal(buyItem(w, 0), true); assert.equal(w.coins, 0);
+  w.coins = 100; assert.equal(buyItem(w, 0), false); assert.equal(w.coins, 100);
+  assert.equal(w.score, 1234); assert.equal(w.stats.coinsSpent, 10);
+  assert.equal(buyItem(w, -1), false); assert.equal(buyItem(w, 10), false);
+  assert.deepEqual(SHOP.map(item => item.price), [10, 10, 30, 50, 100]);
+});
+check('Extra life applies now, is bought only once and is blocked at four hearts', () => {
+  const w = arena(); draftUpgrades(w); w.draftAge = 1; w.coins = 300;
+  assert.equal(buyItem(w, 4), true); assert.equal(w.player.lives, 4); assert.equal(w.player.maxLives, 4);
+  assert.equal(w.coins, 200); assert.equal(shopStatus(w, 4), 'MAX LIFE');
+  assert.equal(buyItem(w, 4), false); assert.equal(w.coins, 200);
+  w.player.lives = 3; assert.equal(buyItem(w, 4), false);
+});
+check('Purchased shield survives wave boundaries until one hit consumes it', () => {
+  const w = arena(); draftUpgrades(w); w.draftAge = 1; w.coins = 10; buyItem(w, 1);
+  assert.equal(w.player.shield, 0); chooseUpgrade(w, w.draft.findIndex(card => card.id !== 'shield'));
+  assert.equal(w.player.shield, 1); w.beginWave(); assert.equal(w.player.shield, 1);
+  w.player.invulnerable = 0; const lives = w.player.lives; w.hit('TEST', {});
+  assert.equal(w.player.shield, 0); assert.equal(w.player.lives, lives);
+});
+check('Bomb arms for first arrivals, detonates once and removes hostile bullets', () => {
+  const w = arena(); w.shop.pending = ['bomb']; applyShop(w); advance(w, 1);
+  assert.equal(w.shop.bombArmed, true);
+  const a = spawnEnemy(w, 0, 150, 180, { instant: true, speed: 0 });
+  const b = spawnEnemy(w, 5, 1100, 180, { instant: true, speed: 0, child: true });
+  enemyShot(w, { x: 100, y: 200 }, 0, 100); advance(w, 1);
+  assert.ok(a.dead && b.dead); assert.equal(w.shop.bombArmed, false); assert.equal(w.hostile.length, 0);
+  assert.equal(w.shop.pending.length, 0);
+  const c = spawnEnemy(w, 0, 1000, 560, { instant: true, speed: 0 }); advance(w, 1); assert.equal(c.dead, false);
+});
+check('Slow-time halves enemy and hostile motion for five seconds, never player motion', () => {
+  const a = arena(), b = arena(); a.shop.pending = ['slow']; applyShop(a);
+  const ea = spawnEnemy(a, 0, 100, 300, { instant: true }), eb = spawnEnemy(b, 0, 100, 300, { instant: true });
+  enemyShot(a, { x: 120, y: 200 }, 0, 120); enemyShot(b, { x: 120, y: 200 }, 0, 120);
+  advance(a, 1, {x:1}); advance(b, 1, {x:1});
+  assert.ok(Math.abs((ea.x-100)*2-(eb.x-100)) < 1e-8);
+  assert.ok(Math.abs((a.hostile[0].x-120)*2-(b.hostile[0].x-120)) < 1e-8);
+  assert.equal(a.player.x, b.player.x);
+  a.enemies = []; a.hostile = []; advance(a, 300); assert.equal(a.shop.slowTime, 0);
+});
+check('Shop magnet attracts distant pickups and expires at the next wave', () => {
+  const a = arena(), b = arena();
+  for (const w of [a,b]) w.pickups = [{ x: 100, y: 180, vx: 0, vy: 0, life: 14 }];
+  a.shop.pending = ['magnet']; applyShop(a); advance(a, 60); advance(b, 60);
+  assert.ok(a.pickups[0].x > b.pickups[0].x + 100);
+  a.wave++; a.beginWave(); assert.equal(a.shop.magnetWave, 0);
 });
 console.log(JSON.stringify({ ok: true, checks: checks.length, passed: checks }, null, 2));

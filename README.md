@@ -10,7 +10,7 @@ You are LUMEN, a spark defending the last star-core. Let the void gather, ignite
 
 **8 enemy types · 5 weapons · 12 upgrades · 3 bosses · 10 waves per loop · combo to ×16 · risk to ×8 · 3 starting lives.**
 
-![Wave 6: a real chain ×12](screenshots/01-chain.jpg)
+![Wave 6: a real chain ×16 with earned risk ×4](screenshots/01-chain.jpg)
 
 ## Play
 
@@ -31,6 +31,7 @@ Open http://127.0.0.1:8080 in desktop Chrome. Any static HTTP server can serve `
 | Q / a fresh Space press at full charge | NOVA: clear the screen, half score |
 | 1–5 | Select an unlocked weapon |
 | 1 / 2 / 3 or click | Pick an upgrade between waves |
+| 4–8 or click a shop tile | Buy optional gear before picking your upgrade |
 | R | Restart instantly |
 | P / Escape | Pause / resume |
 | M | Mute / unmute |
@@ -42,9 +43,23 @@ Every kill starts a delayed radial detonation. Chained kills raise the combo up 
 
 Eight enemies have separate shapes, colors and tells: DRIFTER pursues; DARTER telegraphs a lunge; SPINNER curves and splits; WEAVER sways; ORBITER circles and fires orbs; SPLITTER creates Darters; SNIPER telegraphs an aimed bolt; MIMIC mirrors your movement. New arrivals show warning rings before becoming dangerous.
 
-Clear waves 2/4/6/8 to unlock SPREAD / RAIL / ORBIT / NOVA LANCE alongside the starting PULSE. Choose one of three seeded upgrades after each wave. Stack fire rate, projectiles, chain reach, dash capacity, graze gain, shields or other combinations. A shield renews every wave. Stardust adds score and NOVA charge.
+Clear waves 2/4/6/8 to unlock SPREAD / RAIL / ORBIT / NOVA LANCE alongside the starting PULSE. Choose one of three seeded upgrades after each wave. Stack fire rate, projectiles, chain reach, dash capacity, graze gain, shields or other combinations. A shield renews every wave. Stardust adds score, NOVA charge and two coins.
 
-HOLLOW STAR arrives at wave 5, THE MAW at wave 10, and VOID KING at wave 15. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: stronger, faster enemies and more spawns. Start with three lives; Core Blessing can expand capacity to five. Every death reports its cause.
+HOLLOW STAR arrives at wave 5, THE MAW at wave 10, and VOID KING at wave 15. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: stronger, faster enemies and more spawns. Start with three lives; Core Blessing or an EXTRA LIFE purchase can expand capacity to four. Every death reports its cause.
+
+## Coin shop
+
+Coins are separate from score. Every kill earns 1 + floor(chain depth / 4) coins (depth capped at 16), every wave clear earns 10, and collected gold diamonds earn 2. Spend coins in the draft before choosing your upgrade; one of each item per draft. Grey tiles cannot be bought.
+
+| Key | Item | Coins | Effect |
+| --- | --- | ---: | --- |
+| 4 | BOMB | 10 | Primes next wave; detonates all active enemies on the first live arrivals and clears hostile shots. |
+| 5 | SHIELD | 10 | Absorbs the next hit; unused protection persists until hit. |
+| 6 | SLOW-TIME | 30 | Halves enemy and hostile bullet speed for the first five seconds of the next wave. |
+| 7 | MAGNET | 50 | Attracts gold across the arena for the whole next wave. |
+| 8 | EXTRA LIFE | 100 | Adds a life immediately, to a maximum of four. |
+
+Queued gear activates when the next wave begins. Picking an upgrade immediately continues, so buy any desired gear first. Coins and purchases reset on restart.
 
 ## Files and verification
 
@@ -55,7 +70,7 @@ MAKEFUN_OUTPUT_DIR=out node main.ts
 node tools/simulation-tests.mjs
 ```
 
-The game is split by job: `world.js` owns simulation; `enemies.js`, `bosses.js`, `waves.js`, `weapons.js`, `shots.js`, and `upgrades.js` own combat systems; `input.js` handles synchronous controls; `render.js` draws all screens; `audio.js`, `feel.js`, and `particles.js` handle feedback; `random.js` supplies separate seeded gameplay, draft and visual streams; `config.js` holds shared geometry and balance; `main.js` runs the fixed-step loop.
+The game is split by job: `world.js` owns simulation; `enemies.js`, `bosses.js`, `waves.js`, `weapons.js`, `shots.js`, and `upgrades.js` own combat systems; `shop.js` owns currency purchases and consumables; `input.js` handles synchronous controls; `render.js` draws all screens; `audio.js`, `feel.js`, and `particles.js` handle feedback; `random.js` supplies separate seeded gameplay, draft and visual streams; `config.js` holds shared geometry and balance; `main.js` runs the fixed-step loop.
 
 `tools/playtest.mjs` drives Chrome through ordinary inputs and the public fixed-step replay interface, with no staged scores or inserted decorations. It checks restart and pause, wins the first loop, continues through the third Titan, then captures gameplay, a boss, an upgrade draft, and a genuine loss. It needs Playwright and Chrome installed for development only; optional `PLAYWRIGHT_MODULE` and `CHROME_PATH` select those installations. `shots.json` records the exact states in the four unedited 1280×720 browser captures.
 

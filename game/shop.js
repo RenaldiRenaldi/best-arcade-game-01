@@ -1,0 +1,52 @@
+// Coins buy one of each consumable per draft; spending never touches score.
+import { announce, impact, notice } from './feel.js';
+export const SHOP_LAYOUT = { x: 88, y: 480, width: 208, height: 116, gap: 16 };
+export const SHOP = [
+  { id: 'bomb', name: 'BOMB', price: 10, detail: 'First foes explode', color: '#ffad69' },
+  { id: 'shield', name: 'SHIELD', price: 10, detail: 'Next hit blocked', color: '#88ffbc' },
+  { id: 'slow', name: 'SLOW-TIME', price: 30, detail: 'Foes + shots / 5s', color: '#bfa5ff' },
+  { id: 'magnet', name: 'MAGNET', price: 50, detail: 'Pull gold all wave', color: '#65edff' },
+  { id: 'life', name: 'EXTRA LIFE', price: 100, detail: '+1 heart / cap 4', color: '#ffd88a' },
+];
+export function createShop() {
+  return { bought: [], pending: [], history: [], bombArmed: false, slowTime: 0, magnetWave: 0 };
+}
+export function shopStatus(world, index) {
+  const item = SHOP[index];
+  if (!item) return 'UNAVAILABLE';
+  if (item.id === 'life' && world.player.lives >= 4) return 'MAX LIFE';
+  if (world.shop.bought.includes(item.id)) return item.id === 'life' ? 'HEALED' : 'QUEUED';
+  if (world.coins < item.price) return 'NEED COINS';
+  return 'BUY';
+}
+export function buyItem(world, index) {
+  if (world.mode !== 'draft' || world.draftAge < 0.25 || shopStatus(world, index) !== 'BUY') return false;
+  const item = SHOP[index];
+  world.coins -= item.price; world.stats.coinsSpent += item.price;
+  world.shop.bought.push(item.id);
+  if (item.id === 'life') {
+    world.player.lives++; world.player.maxLives = Math.max(world.player.maxLives, world.player.lives);
+  } else world.shop.pending.push(item.id);
+  world.shop.history.push({ wave: world.wave, item: item.id, price: item.price, balance: world.coins });
+  world.audio.effect('draft'); return true;
+}
+export function applyShop(world) {
+  const pending = world.shop.pending;
+  world.shop.bombArmed = pending.includes('bomb');
+  world.shop.slowTime = pending.includes('slow') ? 5 : 0;
+  world.shop.magnetWave = pending.includes('magnet') ? world.wave : 0;
+  if (pending.includes('shield')) world.player.shield = Math.max(1, world.player.shield);
+  world.shop.pending = [];
+  if (pending.length) notice(world, 'SHOP GEAR ACTIVE', '#ffd88a');
+}
+export function updateShop(world, dt) {
+  world.shop.slowTime = Math.max(0, world.shop.slowTime - dt);
+  // Prime at wave start; wait for the first live arrivals instead of bombing an empty arena.
+  if (world.shop.bombArmed && world.enemies.some(e => !e.dead && e.warning <= 0)) {
+    world.shop.bombArmed = false;
+    const victims = world.enemies.filter(e => !e.dead && e.warning <= 0);
+    for (const enemy of victims) world.damageEnemy(enemy, enemy.hp + 1, 'bomb');
+    world.hostile = []; impact(world, 12); world.audio.effect('nova');
+    announce(world, 'BOMB', 'FIRST ARRIVALS DETONATED', 1.1);
+  }
+}

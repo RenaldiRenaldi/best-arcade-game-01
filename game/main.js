@@ -4,6 +4,7 @@ import { SynthAudio } from './audio.js';
 import { createWorld, startRun, stepWorld, continueLoop } from './world.js';
 import { renderGame } from './render.js';
 import { clearCombatText } from './feel.js';
+import { SHOP_LAYOUT } from './shop.js';
 
 const canvas = document.querySelector('#game');
 const input = createInput(canvas), audio = new SynthAudio();
@@ -18,7 +19,7 @@ function movement() {
 }
 function selectAt(x, y) {
   const index = Math.floor((x - 213) / 292);
-  return y >= 322 && y <= 545 && index >= 0 && index < 3 && x <= 213 + index * 292 + 270 ? index : -1;
+  return y >= 234 && y <= 424 && index >= 0 && index < 3 && x <= 213 + index * 292 + 270 ? index : -1;
 }
 function handleControls() {
   if (input.take('KeyM')) { audio.unlock(); audio.toggle(); }
@@ -55,12 +56,17 @@ function handleControls() {
   }
   if (world.mode === 'paused') return null;
   if (world.mode === 'draft') {
-    let choice = -1;
+    let choice = -1, buy = -1;
+    for (let i = 0; i < 5; i++) if (input.take('Digit' + (i + 4), 'Numpad' + (i + 4))) buy = i;
     if (input.take('Digit1', 'Numpad1')) choice = 0;
     if (input.take('Digit2', 'Numpad2')) choice = 1;
     if (input.take('Digit3', 'Numpad3')) choice = 2;
-    if (input.take('Click')) choice = selectAt(input.pointer.x, input.pointer.y);
-    return choice >= 0 ? { choice } : {};
+    if (input.take('Click')) {
+      choice = selectAt(input.pointer.x, input.pointer.y);
+      const s = SHOP_LAYOUT, index = Math.floor((input.pointer.x-s.x)/(s.width+s.gap));
+      if (input.pointer.y >= s.y && input.pointer.y <= s.y+s.height && index >= 0 && index < 5 && input.pointer.x <= s.x+index*(s.width+s.gap)+s.width) buy = index;
+    }
+    return { ...(choice >= 0 ? { choice } : {}), ...(buy >= 0 ? { buy } : {}) };
   }
   for (let i = 0; i < 5; i++) if (input.take('Digit' + (i + 1), 'Numpad' + (i + 1)) && world.unlocked[i]) world.player.weapon = i;
   const { x, y } = movement();
@@ -76,10 +82,10 @@ function frame(now) {
     const controls = handleControls();
     if (world.mode !== previousMode && world.mode !== 'playing') clearCombatText(world);
     if (controls) {
-      pendingControls = { ...controls, dash: pendingControls.dash || controls.dash, nova: pendingControls.nova || controls.nova, choice: controls.choice ?? pendingControls.choice };
+      pendingControls = { ...controls, dash: pendingControls.dash || controls.dash, nova: pendingControls.nova || controls.nova, choice: controls.choice ?? pendingControls.choice, buy: controls.buy ?? pendingControls.buy };
       while (lag >= FIXED) {
         stepWorld(world, world.feel.slow > 0 ? FIXED * 0.35 : FIXED, pendingControls);
-        pendingControls = { ...pendingControls, dash: false, nova: false, choice: undefined }; lag -= FIXED;
+        pendingControls = { ...pendingControls, dash: false, nova: false, choice: undefined, buy: undefined }; lag -= FIXED;
       }
     } else { lag = 0; pendingControls = {}; }
     if (world.mode === 'playing') audio.music(elapsed, Math.min(1, world.enemies.length / 25));

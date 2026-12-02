@@ -10,11 +10,12 @@ import { updateShots } from './shots.js';
 import { fireWeapon, WEAPONS } from './weapons.js';
 import { beginWave, updateWaves } from './waves.js';
 import { UPGRADES, chooseUpgrade, draftUpgrades } from './upgrades.js';
+import { createShop, buyItem, updateShop } from './shop.js';
 
 export function createWorld(audio, seed = 0x1a6e2026) {
   const world = {
     seed, audio, rng: randomStream(seed), fx: randomStream(seed ^ 0x92fc), draftRng: randomStream(seed ^ 0x1f45),
-    mode: 'title', time: 0, tick: 0, wave: 1, score: 0, best: 0, waveTime: 0, nextId: 1,
+    mode: 'title', time: 0, tick: 0, wave: 1, score: 0, coins: 0, shop: createShop(), best: 0, waveTime: 0, nextId: 1,
     player: { x: 640, y: 475, px: 640, py: 475, vx: 0, vy: 0, r: 11, aim: -Math.PI / 2,
       lives: 3, maxLives: 3, invulnerable: 0, dashes: 1, dashRecharge: 0, dashTime: 0, dashX: 0, dashY: -1,
       fireCooldown: 0, weapon: 0, shield: 0 },
@@ -25,7 +26,7 @@ export function createWorld(audio, seed = 0x1a6e2026) {
     feel: createFeel(), boss: null, cause: '', deathWave: 0, deathMarker: null,
     lastUnlock: '', loopWon: false, goalClaimed: false,
     stats: { kills: 0, maxChain: 0, maxHits: 0, bestMultiplier: 1, grazes: 0, dashKills: 0, novaKills: 0,
-      titans: 0, waves: 0, shots: 0, scoreFromChains: 0, waveTimes: [], elapsed: 0 },
+      titans: 0, waves: 0, shots: 0, scoreFromChains: 0, coinsEarned: 0, coinsSpent: 0, waveTimes: [], elapsed: 0 },
   };
   try { world.best = Number(localStorage.getItem('lumen.chain.best.v1')) || 0; } catch {}
   world.saveBest = () => {
@@ -53,6 +54,8 @@ export function detonate(world, enemy, source = 'shot', half = false) {
   world.combo = world.comboTime > 0 ? Math.min(16, world.combo + 1) : 1;
   world.comboTime = 3;
   const depth = world.combo;
+  const coins = 1 + Math.floor(depth / 4);
+  world.coins += coins; world.stats.coinsEarned += coins;
   const base = enemy.boss ? 5000 : ENEMY_TYPES[enemy.type].score;
   const points = Math.round(base * depth * world.multiplier * (half ? 0.5 : 1));
   world.score += points; world.stats.kills++; world.stats.maxChain = Math.max(world.stats.maxChain, depth);
@@ -185,25 +188,32 @@ function updatePlayer(world, dt, controls) {
 function updatePickups(world, dt) {
   for (const drop of world.pickups) {
     const d = distance(drop, world.player); drop.life -= dt;
-    if (d < 72 + world.mods.magnet * 220) { const a = angleTo(drop, world.player); drop.vx += Math.cos(a) * dt * 1400; drop.vy += Math.sin(a) * dt * 1400; }
+    if (world.shop.magnetWave === world.wave || d < 72 + world.mods.magnet * 220) { const a = angleTo(drop, world.player); drop.vx += Math.cos(a) * dt * 1400; drop.vy += Math.sin(a) * dt * 1400; }
     drop.x += drop.vx * dt; drop.y += drop.vy * dt; drop.vx *= Math.exp(-dt * 2); drop.vy *= Math.exp(-dt * 2);
-    if (d < 20) { drop.life = 0; world.score += 25 * world.multiplier; world.nova = Math.min(100, world.nova + 0.8); }
+    if (d < 20) { drop.life = 0; world.coins += 2; world.stats.coinsEarned += 2; world.score += 25 * world.multiplier; world.nova = Math.min(100, world.nova + 0.8); }
   }
   world.pickups = world.pickups.filter(p => p.life > 0);
 }
 export function stepWorld(world, dt, controls = {}) {
   world.tick++; world.time += dt;
   updateFeel(world, dt); updateParticles(world, dt);
-  if (world.mode === 'draft') { world.draftAge += dt; if (controls.choice !== undefined) chooseUpgrade(world, controls.choice); return; }
+  if (world.mode === 'draft') {
+    world.draftAge += dt;
+    if (controls.buy !== undefined) buyItem(world, controls.buy);
+    if (controls.choice !== undefined) chooseUpgrade(world, controls.choice);
+    return;
+  }
   if (world.mode !== 'playing') return;
   world.stats.elapsed += dt;
   updatePlayer(world, dt, controls); updateChains(world);
-  updateEnemies(world, dt);
+  const enemyDt = dt * (world.shop.slowTime > 0 ? 0.5 : 1);
+  updateEnemies(world, enemyDt);
   if (world.mode !== 'playing') return;
-  updateTitan(world, dt);
+  updateTitan(world, enemyDt);
   if (world.mode !== 'playing') return;
-  updateShots(world, dt);
+  updateShots(world, dt, world.shop.slowTime > 0 ? 0.5 : 1);
   if (world.mode !== 'playing') return;
+  updateShop(world, dt);
   updatePickups(world, dt);
   world.enemies = world.enemies.filter(e => !e.dead);
   if (world.comboTime > 0) world.comboTime = Math.max(0, world.comboTime - dt);

@@ -5,13 +5,15 @@ import { spawnTitan } from './bosses.js';
 import { announce, clearCombatText } from './feel.js';
 import { draftUpgrades } from './upgrades.js';
 import { unlockWeapon } from './weapons.js';
+import { applyShop } from './shop.js';
 export const WAVE_NAMES = ['FIRST LIGHT', 'THREAD THE DARK', 'ORBITAL DECAY', 'THE SPIRAL TIGHTENS', 'A HOLLOW SUN', 'CHAIN REACTION', 'CROSS THE SILENCE', 'THE MIRROR SWARM', 'EDGE OF INFINITY', 'THE HUNGRY VOID'];
 export function beginWave(world) {
   clearCombatText(world);
   world.waveTime = 0; world.waveClearTime = 0; world.spawnQueue = []; world.hostile = [];
   world.combo = 0; world.chainHits = 0; world.comboTime = 0;
   world.player.invulnerable = Math.max(world.player.invulnerable, 1.3);
-  world.player.shield = world.mods.shield > 0 ? 1 : 0;
+  world.player.shield = Math.max(world.player.shield, world.mods.shield > 0 ? 1 : 0);
+  applyShop(world);
   const recipe = (world.wave - 1) % 10, loop = Math.floor((world.wave - 1) / 10);
   const total = (world.wave === 1 ? 14 : 20 + recipe * 3) + loop * 4;
   const maxType = world.wave === 1 ? 0 : Math.min(7, world.wave === 2 ? 3 : world.wave === 3 ? 5 : world.wave === 4 ? 6 : 7);
@@ -46,6 +48,7 @@ export function updateWaves(world, dt) {
     if (world.waveClearTime > 1.15) {
       world.stats.waves = world.wave; world.stats.waveTimes.push(world.waveTime);
       world.score += 1000 * world.wave; world.lastUnlock = unlockWeapon(world);
+      world.coins += 10; world.stats.coinsEarned += 10;
       world.hostile = []; world.player.invulnerable = 2;
       if (world.wave === 10 && !world.loopWon) {
         clearCombatText(world); world.loopWon = true; world.mode = 'victory'; world.audio.effect('victory'); world.saveBest();

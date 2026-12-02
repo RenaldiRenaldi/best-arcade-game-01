@@ -4,6 +4,7 @@ import { ENEMY_TYPES } from './enemies.js';
 import { TITANS } from './bosses.js';
 import { WEAPONS } from './weapons.js';
 import { UPGRADES } from './upgrades.js';
+import { SHOP, SHOP_LAYOUT, shopStatus } from './shop.js';
 
 const stars = Array.from({ length: 145 }, (_, i) => ({
   x: (i * 739 + (i % 11) * 91) % WIDTH,
@@ -322,8 +323,15 @@ function drawEffects(ctx, world) {
 function drawCombatLabels(ctx, world) {
   if (world.mode === 'playing') for (const label of world.labels) {
     if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 980 && label.y + label.size > 140 && label.y - label.size < 310) continue;
-    text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), shadow: label.color, blur: 6 });
+    text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), stroke: '#080b1b', strokeWidth: 6, shadow: label.color, blur: 3 });
   }
+}
+function drawCoin(ctx, x, y, radius = 10, muted = false) {
+  ctx.save(); ctx.translate(x, y); ctx.lineWidth = 1.7;
+  ctx.fillStyle = muted ? '#303444' : '#876025'; ctx.strokeStyle = muted ? '#778091' : '#ffdc85';
+  ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, radius * 0.65, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -radius * 0.4); ctx.lineTo(0, radius * 0.4); ctx.stroke(); ctx.restore();
 }
 function drawHud(ctx, world) {
   const p = world.player;
@@ -345,6 +353,9 @@ function drawHud(ctx, world) {
     const active = world.multiplier >= 8 || i < Math.floor(world.grazeCharge * 4);
     rounded(ctx, 651 + i * 22, 79, 13, 3, 1.5, active ? '#65edff' : '#2a3554');
   }
+  drawCoin(ctx, 783, 49, 12);
+  text(ctx, world.coins.toLocaleString('en-US'), 807, 50, world.coins >= 10000 ? 22 : 27, '#ffe2a0', { weight: 800 });
+  text(ctx, 'COINS', 825, 18, 15, '#f2d399', { align: 'center', weight: 800 });
   const best = 'BEST ' + world.stats.maxChain;
   text(ctx, best, 574, 94, 16, world.stats.maxChain >= 10 ? '#ffd88a' : '#91a0bd', { align: 'center', weight: 700 });
   text(ctx, 'LIVES', 974, 27, 17, '#dae4f5', { weight: 700 });
@@ -464,29 +475,65 @@ function drawMiniChallenge(ctx, world) {
 }
 function drawDraft(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.78)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
-  text(ctx, 'WAVE ' + String(world.wave).padStart(2, '0') + ' CLEARED', 640, 211, 16, '#ffd88a', { align: 'center', weight: 800 });
-  text(ctx, 'SHAPE YOUR CHAIN', 640, 251, 36, '#fff0ca', { align: 'center', weight: 800, shadow: '#ffd88a', blur: 18 });
-  text(ctx, 'CHOOSE ONE UPGRADE     /     ONE CHANCE EACH WAVE', 640, 283, 17, '#a8b5ce', { align: 'center', weight: 700 });
-  const cardWidth = 270, cardHeight = 223, gap = 22, startX = 213, topY = 322;
+  text(ctx, 'WAVE ' + String(world.wave).padStart(2, '0') + ' CLEARED', 640, 148, 16, '#ffd88a', { align: 'center', weight: 800 });
+  text(ctx, 'SHAPE YOUR CHAIN', 640, 181, 32, '#fff0ca', { align: 'center', weight: 800, shadow: '#ffd88a', blur: 18 });
+  text(ctx, '1 / 2 / 3 PICK UPGRADE AND CONTINUE', 640, 214, 17, '#a8b5ce', { align: 'center', weight: 700 });
+  const cardWidth = 270, cardHeight = 190, gap = 22, startX = 213, topY = 234;
   world.draft.forEach((upgrade, index) => {
     const x = startX + index * (cardWidth + gap), highlighted = world.draftAge > 0.25;
     ctx.save(); ctx.shadowColor = upgrade.color; ctx.shadowBlur = 19; rounded(ctx, x, topY, cardWidth, cardHeight, 17, '#11172f', upgrade.color + 'aa', 1.4); ctx.restore();
     rounded(ctx, x + 13, topY + 13, 36, 30, 9, upgrade.color + '22', upgrade.color + '66');
     text(ctx, upgrade.icon, x + 31, topY + 28, 20, upgrade.color, { align: 'center', weight: 800 });
     text(ctx, '0' + (index + 1), x + cardWidth - 17, topY + 27, 10, '#71809f', { align: 'right', weight: 800 });
-    text(ctx, upgrade.tag, x + 17, topY + 68, 14, upgrade.color, { weight: 800 });
-    text(ctx, upgrade.name, x + 17, topY + 97, 18, '#fff0ca', { weight: 800 });
-    text(ctx, upgrade.description, x + 17, topY + 131, 15, '#eef0ee', { weight: 600 });
-    text(ctx, upgrade.detail, x + 17, topY + 157, 13, '#9daac4', { weight: 500 });
+    text(ctx, upgrade.tag, x + 17, topY + 54, 14, upgrade.color, { weight: 800 });
+    text(ctx, upgrade.name, x + 17, topY + 79, 18, '#fff0ca', { weight: 800 });
+    text(ctx, upgrade.description, x + 17, topY + 107, 15, '#eef0ee', { weight: 600 });
+    text(ctx, upgrade.detail, x + 17, topY + 130, 13, '#9daac4', { weight: 500 });
     const stack = world.mods[upgrade.id];
-    text(ctx, stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 183, 13, stack ? upgrade.color : '#8291ad', { weight: 800 });
+    text(ctx, stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 152, 13, stack ? upgrade.color : '#8291ad', { weight: 800 });
     if (highlighted) {
-      rounded(ctx, x + 15, topY + 195, cardWidth - 30, 21, 8, 'rgba(101,237,255,.11)', 'rgba(101,237,255,.52)');
-      text(ctx, 'PRESS ' + (index + 1) + '  /  PICK THIS', x + cardWidth / 2, topY + 205, 14, '#c9f9ff', { align: 'center', weight: 800 });
+      rounded(ctx, x + 15, topY + 163, cardWidth - 30, 21, 8, 'rgba(101,237,255,.11)', 'rgba(101,237,255,.52)');
+      text(ctx, 'PRESS ' + (index + 1) + '  /  PICK THIS', x + cardWidth / 2, topY + 174, 14, '#c9f9ff', { align: 'center', weight: 800 });
     }
   });
-  text(ctx, '1 / 2 / 3 OR CLICK A CARD TO CONTINUE', 640, 581, 17, '#c5d2e8', { align: 'center', weight: 700 });
-  text(ctx, world.lastUnlock ? 'NEW WEAPON UNLOCKED  /  ' + world.lastUnlock : 'GRAZES BUILD ×1–×8  /  CHAIN DEPTH ×1–×16', 640, 607, 16, '#65edff', { align: 'center', weight: 700 });
+  text(ctx, 'COIN SHOP / 4–8 OR CLICK TO BUY', 88, 452, 19, '#ffe2a0', { weight: 800 });
+  drawCoin(ctx, 1041, 451, 11);
+  text(ctx, world.coins.toLocaleString('en-US') + ' COINS', 1061, 452, 19, '#ffe2a0', { weight: 800 });
+  drawShop(ctx, world);
+  text(ctx, 'OPTIONAL GEAR / ACTIVATES NEXT WAVE / LIFE HEALS NOW', 640, 615, 16, '#c6d3e9', { align: 'center', weight: 700 });
+}
+function drawShopIcon(ctx, id, x, y, color) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (id === 'bomb') {
+    ctx.arc(0, 2, 10, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(2, -8); ctx.quadraticCurveTo(2, -18, 11, -15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(9, -20); ctx.lineTo(14, -12); ctx.moveTo(7, -14); ctx.lineTo(15, -17);
+  } else if (id === 'shield') {
+    ctx.moveTo(0, -13); ctx.lineTo(11, -7); ctx.lineTo(9, 6); ctx.lineTo(0, 14); ctx.lineTo(-9, 6); ctx.lineTo(-11, -7); ctx.closePath();
+  } else if (id === 'slow') {
+    ctx.arc(0, 0, 12, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 0); ctx.lineTo(6, 3);
+  } else if (id === 'magnet') {
+    ctx.moveTo(-10, -11); ctx.lineTo(-10, 3); ctx.bezierCurveTo(-10, 16, 10, 16, 10, 3); ctx.lineTo(10, -11);
+    ctx.moveTo(-14, -6); ctx.lineTo(-6, -6); ctx.moveTo(6, -6); ctx.lineTo(14, -6);
+  } else {
+    ctx.moveTo(0, 12); ctx.bezierCurveTo(-23, -2, -12, -19, 0, -7); ctx.bezierCurveTo(12, -19, 23, -2, 0, 12);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function drawShop(ctx, world) {
+  const s = SHOP_LAYOUT;
+  SHOP.forEach((item, index) => {
+    const x = s.x + index * (s.width+s.gap), status = shopStatus(world, index);
+    const available = status === 'BUY', queued = world.shop.bought.includes(item.id);
+    const color = available || queued ? item.color : '#7f8a9f';
+    rounded(ctx, x, s.y, s.width, s.height, 12, queued ? '#22263b' : available ? '#151d34' : '#101526', color, available ? 1.5 : 1);
+    drawShopIcon(ctx, item.id, x+25, s.y+26, color);
+    text(ctx, item.name, x+47, s.y+25, 18, available || queued ? '#fff0ca' : '#9aa6ba', { weight: 800 });
+    text(ctx, item.detail, x+12, s.y+57, 17, available || queued ? '#d9e3f2' : '#8290a7', { weight: 600 });
+    text(ctx, available ? '[' + (index+4) + '] BUY' : status, x+12, s.y+92, 16, color, { weight: 800 });
+    drawCoin(ctx, x+153, s.y+91, 8, !available && !queued);
+    text(ctx, String(item.price), x+s.width-12, s.y+92, 18, color, { align: 'right', weight: 800 });
+  });
 }
 function drawPaused(ctx) {
   ctx.fillStyle = 'rgba(5,7,20,.78)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);

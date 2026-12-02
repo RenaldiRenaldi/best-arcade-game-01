@@ -15,6 +15,35 @@
       "mode": "playing",
       "score": 324655,
       "lives": 4,
+      "coins": 849,
+      "shop": [
+        {
+          "item": "bomb",
+          "price": 10,
+          "status": "BUY"
+        },
+        {
+          "item": "shield",
+          "price": 10,
+          "status": "BUY"
+        },
+        {
+          "item": "slow",
+          "price": 30,
+          "status": "BUY"
+        },
+        {
+          "item": "magnet",
+          "price": 50,
+          "status": "BUY"
+        },
+        {
+          "item": "life",
+          "price": 100,
+          "status": "MAX LIFE"
+        }
+      ],
+      "pendingItems": [],
       "maxLives": 4,
       "chain": 7,
       "hitsShown": 7,
@@ -32,6 +61,8 @@
         "waves": 4,
         "shots": 628,
         "scoreFromChains": 307200,
+        "coinsEarned": 849,
+        "coinsSpent": 0,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
@@ -60,7 +91,24 @@
       ],
       "boss": "HOLLOW STAR",
       "bossHp": 67.00000000000006,
-      "observations": []
+      "observations": [
+        {
+          "text": "+1,080",
+          "x": 1053.4703849589218,
+          "y": 442.2532138329367,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.0666666666666656
+        },
+        {
+          "text": "+2,450",
+          "x": 1144.6629781508045,
+          "y": 432.3459692676786,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.0666666666666656
+        }
+      ]
     },
     {
       "path": "screenshots/01-chain.jpg",
@@ -71,6 +119,35 @@
       "mode": "playing",
       "score": 537450,
       "lives": 4,
+      "coins": 975,
+      "shop": [
+        {
+          "item": "bomb",
+          "price": 10,
+          "status": "BUY"
+        },
+        {
+          "item": "shield",
+          "price": 10,
+          "status": "BUY"
+        },
+        {
+          "item": "slow",
+          "price": 30,
+          "status": "BUY"
+        },
+        {
+          "item": "magnet",
+          "price": 50,
+          "status": "BUY"
+        },
+        {
+          "item": "life",
+          "price": 100,
+          "status": "MAX LIFE"
+        }
+      ],
+      "pendingItems": [],
       "maxLives": 4,
       "chain": 16,
       "hitsShown": 16,
@@ -88,6 +165,8 @@
         "waves": 5,
         "shots": 689,
         "scoreFromChains": 513070,
+        "coinsEarned": 975,
+        "coinsSpent": 0,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
@@ -119,7 +198,88 @@
           "upgrade": "TWIN SHOT"
         }
       ],
-      "observations": [],
+      "observations": [
+        {
+          "text": "+4,200",
+          "x": 193.20718932358653,
+          "y": 400.97476601251293,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.16666666666666735
+        },
+        {
+          "text": "+5,760",
+          "x": 245.48872616458917,
+          "y": 441.69186939160545,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.2666666666666674
+        },
+        {
+          "text": "+9,000",
+          "x": 634.5849072596466,
+          "y": 317.49999999999886,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.27500000000000074
+        },
+        {
+          "text": "+10,000",
+          "x": 311.92177198584693,
+          "y": 483.57408936185846,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.3666666666666677
+        },
+        {
+          "text": "+13,200",
+          "x": 342.8069211473326,
+          "y": 546.5375550687327,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.3916666666666678
+        },
+        {
+          "text": "+4,800",
+          "x": 221.08380254562496,
+          "y": 349.0999999999992,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.47500000000000137
+        },
+        {
+          "text": "+10,400",
+          "x": 536.2756615452411,
+          "y": 433.9385444971359,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.5333333333333347
+        },
+        {
+          "text": "+8,400",
+          "x": 345.566868666253,
+          "y": 183.8333333333334,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.8583333333333335
+        },
+        {
+          "text": "+9,000",
+          "x": 321.84628301105215,
+          "y": 225.16450719941832,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.8750000000000001
+        },
+        {
+          "text": "+9,600",
+          "x": 280.6115199899507,
+          "y": 282.7065762339672,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.9
+        }
+      ],
       "riskReplay": {
         "variant": 1,
         "high": 4,
@@ -138,11 +298,42 @@
       "path": "screenshots/03-draft.jpg",
       "target": "draft",
       "seed": 443424806,
-      "frame": 304,
+      "frame": 305,
       "wave": 6,
       "mode": "draft",
       "score": 847950,
       "lives": 4,
+      "coins": 1150,
+      "shop": [
+        {
+          "item": "bomb",
+          "price": 10,
+          "status": "QUEUED"
+        },
+        {
+          "item": "shield",
+          "price": 10,
+          "status": "BUY"
+        },
+        {
+          "item": "slow",
+          "price": 30,
+          "status": "BUY"
+        },
+        {
+          "item": "magnet",
+          "price": 50,
+          "status": "BUY"
+        },
+        {
+          "item": "life",
+          "price": 100,
+          "status": "MAX LIFE"
+        }
+      ],
+      "pendingItems": [
+        "bomb"
+      ],
       "maxLives": 4,
       "chain": 0,
       "hitsShown": 0,
@@ -160,6 +351,8 @@
         "waves": 6,
         "shots": 721,
         "scoreFromChains": 817070,
+        "coinsEarned": 1160,
+        "coinsSpent": 10,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
@@ -198,11 +391,40 @@
       "path": "screenshots/04-signal-lost.jpg",
       "target": "over",
       "seed": 443424806,
-      "frame": 1902,
+      "frame": 1901,
       "wave": 8,
       "mode": "over",
-      "score": 1210570,
+      "score": 1220995,
       "lives": 0,
+      "coins": 1548,
+      "shop": [
+        {
+          "item": "bomb",
+          "price": 10,
+          "status": "BUY"
+        },
+        {
+          "item": "shield",
+          "price": 10,
+          "status": "BUY"
+        },
+        {
+          "item": "slow",
+          "price": 30,
+          "status": "BUY"
+        },
+        {
+          "item": "magnet",
+          "price": 50,
+          "status": "BUY"
+        },
+        {
+          "item": "life",
+          "price": 100,
+          "status": "BUY"
+        }
+      ],
+      "pendingItems": [],
       "maxLives": 4,
       "chain": 0,
       "hitsShown": 0,
@@ -215,11 +437,13 @@
         "bestMultiplier": 4,
         "grazes": 17,
         "dashKills": 0,
-        "novaKills": 81,
+        "novaKills": 78,
         "titans": 1,
         "waves": 7,
         "shots": 869,
-        "scoreFromChains": 1169440,
+        "scoreFromChains": 1180540,
+        "coinsEarned": 1558,
+        "coinsSpent": 10,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
@@ -229,7 +453,7 @@
           14.633333333333656,
           18.366666666666905
         ],
-        "elapsed": 113.38333333333655
+        "elapsed": 113.36666666666989
       },
       "history": [
         {

@@ -121,6 +121,7 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
   }
   const state = await page.evaluate(async target => {
     const { stepWorld } = await import('./world.js');
+    const { SHOP, shopStatus } = await import('./shop.js');
     const w = window.lumen.world;
     const observations = [];
     let frame = 0;
@@ -130,17 +131,18 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
       const playingDead = target === 'over' && w.wave >= 8 && w.mode === 'playing';
       const dt = 1 / 60;
       const controls = playingDead ? {} : window.bot(w);
-      if (target === 'draft' && w.mode === 'draft' && w.wave >= 6) controls.choice = undefined;
+      if (target === 'draft' && w.mode === 'draft' && w.wave >= 6) { controls.choice = undefined; if (w.draftAge >= 0.25 && !w.shop.bought.includes('bomb')) controls.buy = 0; }
       if (target === 'boss' && w.wave === 5) controls.nova = false;
 
       stepWorld(w, dt, controls);
       if (target === 'boss' && w.wave === 5 && w.boss && w.boss.hp < w.boss.maxHp * 0.8 && w.hostile.filter(s => Math.hypot(s.x - w.boss.x, s.y - w.boss.y) > 90).length > 6) break;
-      if (target === 'draft' && w.mode === 'draft' && w.wave >= 6 && w.draftAge >= 0.25) break;
+      if (target === 'draft' && w.mode === 'draft' && w.wave >= 6 && w.draftAge >= 0.25 && w.shop.bought.includes('bomb')) break;
       if (w.mode === 'over' || w.mode === 'victory') break;
     }
     window.lumen.render();
+    observations.push(...w.labels.map(label => ({text:label.text,x:label.x,y:label.y,size:label.size,width:label.width,life:label.life})));
     return { target, seed: w.seed, frame, wave: w.wave, mode: w.mode, score: w.score, lives: w.player.lives,
-      maxLives: w.player.maxLives, chain: w.feel.chainDepth, hitsShown: w.mode === 'playing' && w.comboTime > 0 ? w.chainHits : 0, multiplier: w.multiplier,
+      coins: w.coins, shop: SHOP.map((item,index) => ({ item:item.id, price:item.price, status:shopStatus(w,index) })), pendingItems:[...w.shop.pending], maxLives: w.player.maxLives, chain: w.feel.chainDepth, hitsShown: w.mode === 'playing' && w.comboTime > 0 ? w.chainHits : 0, multiplier: w.multiplier,
       weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, observations };
   }, target);
   const names = { cover: '01-chain.jpg', boss: '02-titan.jpg', draft: '03-draft.jpg', over: '04-signal-lost.jpg' };
@@ -152,6 +154,36 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
 writeFileSync('shots.json', JSON.stringify({ viewport: [1280, 720], source: 'Direct browser captures from deterministic input replay, no image editing or staged score.', seed: 0x1a6e2026, captures }, null, 2) + '\n');
 await page.evaluate(() => { window.lumen.manual = false; });
 await page.keyboard.press('r'); await page.waitForTimeout(70);
+if (await page.evaluate(() => { const w=window.lumen.world; return w.mode !== 'playing' || w.score !== 0 || w.coins !== 0 || w.shop.pending.length !== 0 || w.player.lives !== 3; })) throw new Error('Loss restart did not reset score, coins and purchases');
+await page.evaluate(() => { window.lumen.manual = true; });
+const shopBefore = await page.evaluate(async () => {
+  const { stepWorld } = await import('./world.js');
+  window.lumen.reset(0x1a6e2026); window.lumen.start(); const w = window.lumen.world;
+  const balances = []; let previous = w.mode;
+  for (let f = 0; f < 20000; f++) {
+    const input = window.bot(w); if (w.wave >= 6 && w.mode === 'draft') input.choice = undefined;
+    stepWorld(w, 1/60, input);
+    if (w.mode === 'draft' && previous !== 'draft') balances.push({ wave:w.wave, coins:w.coins });
+    previous = w.mode;
+    if (w.wave >= 6 && w.mode === 'draft' && w.draftAge >= 0.3) break;
+  }
+  if (w.mode !== 'draft' || w.coins < 100) throw new Error('Shop replay did not earn its coins');
+  window.lumen.render(); return { coins:w.coins, score:w.score, lives:w.player.lives, balances };
+});
+await page.evaluate(() => { window.lumen.manual = false; });
+await page.keyboard.press('4'); await page.waitForTimeout(90);
+await page.keyboard.press('4'); await page.waitForTimeout(70);
+await page.keyboard.press('5'); await page.waitForTimeout(70);
+await page.keyboard.press('6'); await page.waitForTimeout(70);
+await page.mouse.click(864, 535); await page.waitForTimeout(70);
+await page.keyboard.press('8'); await page.waitForTimeout(70);
+const shopBought = await page.evaluate(() => ({ coins:window.lumen.world.coins, score:window.lumen.world.score, lives:window.lumen.world.player.lives, pending:[...window.lumen.world.shop.pending] }));
+if (shopBought.coins !== shopBefore.coins-100 || shopBought.score !== shopBefore.score || shopBought.lives !== shopBefore.lives || shopBought.pending.length !== 4) throw new Error('Shop UI purchase/duplicate/full-life check failed: '+JSON.stringify({shopBefore,shopBought}));
+await page.keyboard.press('1'); await page.waitForTimeout(60);
+const shopActive = await page.evaluate(() => { window.lumen.manual = true; const w=window.lumen.world; return { mode:w.mode, wave:w.wave, shield:w.player.shield, slow:w.shop.slowTime, magnetWave:w.shop.magnetWave, bomb:w.shop.bombArmed, pending:w.shop.pending.length }; });
+if (shopActive.mode !== 'playing' || shopActive.shield !== 1 || shopActive.slow <= 4.7 || shopActive.magnetWave !== shopActive.wave || !shopActive.bomb || shopActive.pending !== 0) throw new Error('Shop effects failed to activate: '+JSON.stringify(shopActive));
+await page.evaluate(() => { window.lumen.manual = false; });
+await page.keyboard.press('r'); await page.waitForTimeout(70);
 if (await page.evaluate(() => window.lumen.world.mode !== 'playing' || window.lumen.world.score !== 0 || window.lumen.world.player.lives !== 3)) throw new Error('Restart after loss failed');
 await page.keyboard.press('h'); await page.waitForTimeout(70);
 if (await page.evaluate(() => window.lumen.world.mode !== 'guide')) throw new Error('Field guide did not open');
@@ -159,7 +191,7 @@ for (const tab of ['1', '2', '3', '4']) { await page.keyboard.press(tab); await 
 await page.keyboard.press('Escape'); await page.waitForTimeout(60);
 const report = { ok: errors.length === 0 && result.mode === 'victory' && endless.titans >= 3,
   result, endless, ui: ['Enter start', 'W movement', 'mouse aim and fire', 'right-click dash', 'P pause/resume', 'R restart after loss', 'H field guide and tabs'],
-  errors, externalRequests: requests.filter(url => !url.startsWith('http://127.0.0.1:8080')),
+  shopUI: { before:shopBefore, bought:shopBought, active:shopActive }, errors, externalRequests: requests.filter(url => !url.startsWith('http://127.0.0.1:8080')),
   captures: captures.map(({ observations, history, stats, ...state }) => ({ ...state, kills: stats.kills, wavesCleared: stats.waves })) };
 writeFileSync('playtest-results.json', JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));

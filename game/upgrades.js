@@ -13,10 +13,11 @@ export const UPGRADES = [
   { id: 'swift', name: 'SWIFT', tag: 'MOBILITY', icon: '↠', color: '#88ffbc', description: '+15% movement speed.', detail: 'Thread the gap before it closes.', max: 3 },
   { id: 'piercing', name: 'PIERCING', tag: 'OFFENSE', icon: '→', color: '#ffd88a', description: 'Shots pass through +1 enemy.', detail: 'Find a line through the swarm.', max: 3 },
   { id: 'echo', name: 'CHAIN ECHO', tag: 'CHAINCRAFT', icon: '∞', color: '#ff91ce', description: 'Every blast echoes after 0.4s.', detail: 'Catch the shards the first blast missed.', max: 1 },
-  { id: 'blessing', name: 'CORE BLESSING', tag: 'DEFENSE', icon: '+', color: '#ffd88a', description: '+1 maximum life. Heal one life.', detail: 'The last star gives a little back.', max: 2 },
+  { id: 'blessing', name: 'CORE BLESSING', tag: 'DEFENSE', icon: '+', color: '#ffd88a', description: 'Add a heart (cap 4). Heal one.', detail: 'The last star gives a little back.', max: 2 },
 ];
 export function draftUpgrades(world) {
   clearCombatText(world);
+  world.shop.bought = [];
   let pool = UPGRADES.filter(upgrade => world.mods[upgrade.id] < upgrade.max);
   if (pool.length < 3) {
     const recycled = UPGRADES.filter(upgrade => !pool.some(item => item.id === upgrade.id)).map(upgrade => ({
@@ -34,7 +35,7 @@ export function chooseUpgrade(world, index) {
   if (upgrade.recycled) world.nova = Math.min(100, world.nova + 20);
   else {
     world.mods[upgrade.id]++;
-    if (upgrade.id === 'blessing') { world.player.maxLives = clamp(world.player.maxLives + 1, 3, 5); world.player.lives = Math.min(world.player.maxLives, world.player.lives + 1); }
+    if (upgrade.id === 'blessing') { world.player.maxLives = clamp(world.player.maxLives + 1, 3, 4); world.player.lives = Math.min(world.player.maxLives, world.player.lives + 1); }
     if (upgrade.id === 'dash') world.player.dashes = 1 + world.mods.dash;
     if (upgrade.id === 'shield') world.player.shield = 1;
   }
