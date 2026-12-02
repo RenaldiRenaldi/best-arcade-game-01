@@ -50,7 +50,7 @@ const result = await page.evaluate(async () => {
   window.bot = function bot(w) {
     const p = w.player;
     if (w.mode === 'draft') {
-      const priorities = { radius: 14, shield: 13, twin: 11, rapid: 10, blessing: p.lives < 3 ? 15 : 8, echo: 9, swift: 7, graze: 6, dash: 8, piercing: 5, nova: 4, magnet: 3 };
+      const priorities = { radius: 14, shield: 13, twin: 11, rapid: 10, blessing: p.lives < 3 ? 15 : 8, echo: 9, swift: 7, graze: 6, dash: 8, piercing: 5, nova: 4, magnet: 3, lightning:12, wind:12, greed:4, overdrive:5 };
       const choice = w.draft.reduce((best, card, i) => priorities[card.id] > priorities[w.draft[best].id] ? i : best, 0);
       return { choice };
     }
@@ -102,11 +102,13 @@ const endless = await page.evaluate(async () => {
   window.lumen.continue(); const w = window.lumen.world;
   for (let frame = 0; frame < 36000; frame++) {
     stepWorld(w, 1 / 60, window.bot(w));
-    if (w.mode === 'over' || w.stats.titans >= 3) break;
+    if (w.mode === 'over' || w.stats.titans >= 5) break;
   }
-  return { mode: w.mode, wave: w.wave, titans: w.stats.titans, lives: w.player.lives, score: w.score };
+  window.lumen.render(); return { mode: w.mode, wave: w.wave, titans: w.stats.titans, lives: w.player.lives, score: w.score, unlocked:[...w.unlocked] };
 });
-await page.evaluate(() => { window.lumen.reset(0x1a6e2026); window.lumen.start(); });
+await page.evaluate(() => { window.lumen.manual=false; });
+for(const key of ['6','7']) { await page.keyboard.press(key); await page.waitForTimeout(30); if(await page.evaluate(()=>window.lumen.world.player.weapon)!==Number(key)-1) throw new Error('Late weapon key failed: '+key); }
+await page.evaluate(() => { window.lumen.manual=true; window.lumen.reset(0x1a6e2026); window.lumen.start(); });
 await page.evaluate(source => { window.riskBot = new Function('return (' + source + ')')(); }, riskControls.toString());
 const captures = [];
 for (const target of ['boss', 'cover', 'draft', 'over']) {
@@ -147,10 +149,10 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
       const dt = 1 / 60;
       const controls = playingDead ? {} : window.bot(w);
       if (target === 'draft' && w.mode === 'draft' && w.wave >= 6) { controls.choice = undefined; if (w.draftAge >= 0.25 && !w.shop.bought.includes('bomb')) controls.buy = 0; }
-      if (target === 'boss' && w.wave === 5) controls.nova = false;
+      if (target === 'boss' && w.wave === 10) { controls.nova=false; if(w.boss && w.boss.age<12) { controls.fire=false;controls.dash=false; } }
 
       stepWorld(w, dt, controls);
-      if (target === 'boss' && w.wave === 5 && w.boss && w.boss.hp < w.boss.maxHp * 0.8 && w.hostile.filter(s => Math.hypot(s.x - w.boss.x, s.y - w.boss.y) > 90).length > 6) break;
+      if (target === 'boss' && w.wave === 10 && w.boss && w.boss.hp < w.boss.maxHp*.95 && w.hostile.length>=30 && w.rings.filter(r=>r.blast).length>=4 && w.links.length>=2 && w.feel.chainTime>.5 && w.enemies.filter(e=>!e.dead && !e.boss).length>=6) break;
       if (target === 'draft' && w.mode === 'draft' && w.wave >= 6 && w.draftAge >= 0.25 && w.shop.bought.includes('bomb')) break;
       if (w.mode === 'over' || w.mode === 'victory') break;
     }
@@ -158,10 +160,10 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
     observations.push(...w.labels.map(label => ({text:label.text,x:label.x,y:label.y,size:label.size,width:label.width,life:label.life})));
     return { target, seed: w.seed, frame, wave: w.wave, stage:stageFor(w.wave), stageClear:w.stageClear, mode: w.mode, score: w.score, lives: w.player.lives,
       coins: w.coins, shop: SHOP.map((item,index) => ({ item:item.id, price:item.price, status:shopStatus(w,index) })), pendingItems:[...w.shop.pending], maxLives: w.player.maxLives, chain: w.feel.chainDepth, chainBannerShown:w.mode==='playing' && w.feel.chainTime>0, hitsShown: w.mode === 'playing' && w.comboTime > 0 ? w.chainHits : 0, multiplier: w.multiplier,
-      weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, observations };
+      weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, bossMaxHp:w.boss?.maxHp, enemiesAlive:w.enemies.filter(e=>!e.dead).length, bullets:w.hostile.length, visibleLinks:w.links.length, activeBlasts:w.rings.filter(r=>r.blast).length, notices:w.feel.notices, draft:w.draft.map(c=>({id:c.id,name:c.name,owned:w.mods[c.id],max:c.max})), observations };
   }, target);
   const names = { cover: '01-chain.jpg', boss: '02-titan.jpg', draft: '03-draft.jpg', over: '04-signal-lost.jpg' };
-  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 16 && state.multiplier >= 4 : target === 'boss' ? state.boss === 'HOLLOW STAR' : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
+  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 16 && state.multiplier >= 4 : target === 'boss' ? state.boss === 'THE MAW' : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
   if (!valid) throw new Error('Capture condition missed: ' + JSON.stringify(state));
   const path = resolve('screenshots', names[target]);
   await page.screenshot({ path, type: 'jpeg', quality: 89 }); captures.push({ path: 'screenshots/' + names[target], ...state, ...(riskReplay ? { riskReplay } : {}) });
@@ -192,8 +194,9 @@ await page.keyboard.press('5'); await page.waitForTimeout(70);
 await page.keyboard.press('6'); await page.waitForTimeout(70);
 await page.mouse.click(864, 535); await page.waitForTimeout(70);
 await page.keyboard.press('8'); await page.waitForTimeout(70);
+await page.keyboard.press('8'); await page.waitForTimeout(70);
 const shopBought = await page.evaluate(() => ({ coins:window.lumen.world.coins, score:window.lumen.world.score, lives:window.lumen.world.player.lives, pending:[...window.lumen.world.shop.pending] }));
-if (shopBought.coins !== shopBefore.coins-145 || shopBought.score !== shopBefore.score || shopBought.lives !== shopBefore.lives || shopBought.pending.length !== 4) throw new Error('Shop UI purchase/duplicate/full-life check failed: '+JSON.stringify({shopBefore,shopBought}));
+if (shopBought.coins !== shopBefore.coins-145-(shopBefore.lives<4?150:0) || shopBought.score !== shopBefore.score || shopBought.lives !== Math.min(4,shopBefore.lives+1) || shopBought.pending.length !== 4) throw new Error('Shop UI purchase/duplicate/full-life check failed: '+JSON.stringify({shopBefore,shopBought}));
 await page.keyboard.press('1'); await page.waitForTimeout(60);
 const shopActive = await page.evaluate(() => { window.lumen.manual = true; const w=window.lumen.world; return { mode:w.mode, wave:w.wave, shield:w.player.shield, slow:w.shop.slowTime, magnetWave:w.shop.magnetWave, bomb:w.shop.bombArmed, pending:w.shop.pending.length }; });
 if (shopActive.mode !== 'playing' || shopActive.shield !== 1 || shopActive.slow <= 4.7 || shopActive.magnetWave !== shopActive.wave || !shopActive.bomb || shopActive.pending !== 0) throw new Error('Shop effects failed to activate: '+JSON.stringify(shopActive));
@@ -204,7 +207,7 @@ await page.keyboard.press('h'); await page.waitForTimeout(70);
 if (await page.evaluate(() => window.lumen.world.mode !== 'guide')) throw new Error('Field guide did not open');
 for (const tab of ['1', '2', '3', '4']) { await page.keyboard.press(tab); await page.waitForTimeout(40); await page.screenshot({path:'/tmp/lumen-guide-'+tab+'.png'}); }
 await page.keyboard.press('Escape'); await page.waitForTimeout(60);
-const report = { ok: errors.length === 0 && result.mode === 'victory' && endless.titans >= 3,
+const report = { ok: errors.length === 0 && result.mode === 'victory' && endless.titans >= 5,
   result, endless, onboarding, ui: ['Enter start', 'W movement', 'mouse aim and fire', 'right-click dash', 'P pause/resume', 'R restart after loss', 'H field guide and tabs'],
   shopUI: { before:shopBefore, bought:shopBought, active:shopActive }, errors, externalRequests: requests.filter(url => !url.startsWith('http://127.0.0.1:8080')),
   captures: captures.map(({ observations, history, stats, ...state }) => ({ ...state, kills: stats.kills, wavesCleared: stats.waves })) };

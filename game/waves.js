@@ -1,16 +1,17 @@
 // Ten formation recipes per loop. Clear all hostiles to earn a draft, not a timer.
-import { ARENA, TAU, clamp } from './config.js';
+import { TAU, clamp } from './config.js';
 import { spawnEnemy } from './enemies.js';
 import { spawnTitan } from './bosses.js';
-import { announce, clearCombatText } from './feel.js';
+import { announce, clearCombatText, notice } from './feel.js';
 import { draftUpgrades } from './upgrades.js';
 import { unlockWeapon } from './weapons.js';
 import { applyShop } from './shop.js';
 import { stageFor, stageType } from './stages.js';
+const BOUNTIES=['ASH CROWN','DUSK RELIC','CINDER WRAITH','GILT SENTINEL','NIGHT HERALD'];
 export const WAVE_NAMES = ['FIRST LIGHT', 'THREAD THE DARK', 'ORBITAL DECAY', 'THE SPIRAL TIGHTENS', 'A HOLLOW SUN', 'CHAIN REACTION', 'CROSS THE SILENCE', 'THE MIRROR SWARM', 'EDGE OF INFINITY', 'THE HUNGRY VOID'];
 export function beginWave(world) {
   clearCombatText(world);
-  world.stageClear = null;
+  world.stageClear = null;world.bounty=null;
   world.waveTime = 0; world.waveClearTime = 0; world.spawnQueue = []; world.hostile = [];
   world.combo = 0; world.chainHits = 0; world.comboTime = 0;
   world.player.invulnerable = Math.max(world.player.invulnerable, 1.3);
@@ -19,7 +20,7 @@ export function beginWave(world) {
   const recipe = (world.wave - 1) % 10, loop = Math.floor((world.wave - 1) / 10);
   const stage = stageFor(world.wave);
   const total = Math.ceil(((world.wave === 1 ? 14 : 20 + recipe * 3) + loop * 4) * stage.count);
-  const maxType = world.wave === 1 ? 0 : Math.min(7, world.wave === 2 ? 3 : world.wave === 3 ? 5 : world.wave === 4 ? 6 : 7);
+  const maxType = world.wave === 1 ? 0 : Math.min(11, world.wave === 2 ? 3 : world.wave === 3 ? 5 : world.wave === 4 ? 6 : world.wave===5?7:world.wave+2);
   for (let i = 0; i < total; i++) {
     const group = Math.floor(i / 7), within = i % 7;
     let x, y;
@@ -46,7 +47,7 @@ export function beginWave(world) {
     }
     let type = world.wave === 1 ? world.rng.int(0, maxType) : stageType(world.rng, stage, maxType);
     if (world.wave === 2 && i % 3 === 0) type = 2;
-    world.spawnQueue.push({ at: 0.7 + group * (world.wave === 1 ? 3.3 : 2.8), type, x: clamp(x, 75, 1205), y: clamp(y, 153, 600) });
+    world.spawnQueue.push({ at: 0.7 + group * (world.wave === 1 ? 3.3 : 2.8), type, x: clamp(x, 75, 1205), y: clamp(y, 153, 600), ...(i===7?{bounty:{name:BOUNTIES[(world.wave-1)%5],complete:false}}:{}) });
   }
   if (world.wave % 5 === 0) { world.spawnQueue = world.spawnQueue.slice(0, Math.ceil(12 * stage.count)); spawnTitan(world); }
   else if ((world.wave-1)%5 === 0) announce(world, 'STAGE '+stage.number+' — '+stage.name, stage.flavor, 2.5);
@@ -56,7 +57,8 @@ export function beginWave(world) {
 export function updateWaves(world, dt) {
   world.waveTime += dt;
   while (world.spawnQueue.length && world.spawnQueue[0].at <= world.waveTime) {
-    const entry = world.spawnQueue.shift(); spawnEnemy(world, entry.type, entry.x, entry.y);
+    const entry = world.spawnQueue.shift(); spawnEnemy(world, entry.type, entry.x, entry.y,entry.bounty?{bounty:entry.bounty}:{});
+    if(entry.bounty) {world.bounty=entry.bounty;notice(world,'HUNT / '+entry.bounty.name,'#ffd88a');}
   }
   if (world.spawnQueue.length === 0 && !world.enemies.some(e => !e.dead) && world.chainQueue.length === 0) {
     world.waveClearTime += dt;

@@ -1,5 +1,5 @@
 // Authoritative fixed-step simulation: life, scoring, chains, pickups and run state.
-// 8 enemy types · 5 weapons · 12 upgrades · 3 bosses · 10 waves/loop · chain x16 · 3 lives.
+// 12 enemy types · 7 weapons · 16 upgrades · 5 bosses · 10 waves/loop · chain x16 · 3 lives.
 import { ARENA, clamp, distance, segmentDistance, angleTo } from './config.js';
 import { randomStream } from './random.js';
 import { createFeel, updateFeel, impact, announce, notice, clearCombatText } from './feel.js';
@@ -14,19 +14,19 @@ import { createShop, buyItem, updateShop } from './shop.js';
 
 export function createWorld(audio, seed = 0x1a6e2026) {
   const world = {
-    seed, audio, rng: randomStream(seed), fx: randomStream(seed ^ 0x92fc), draftRng: randomStream(seed ^ 0x1f45),
+    seed, audio, coinFraction:0, windUsed:false, bounty:null, rng: randomStream(seed), fx: randomStream(seed ^ 0x92fc), draftRng: randomStream(seed ^ 0x1f45),
     mode: 'title', time: 0, tick: 0, wave: 1, score: 0, coins: 0, shop: createShop(), best: 0, waveTime: 0, nextId: 1,
     player: { x: 640, y: 475, px: 640, py: 475, vx: 0, vy: 0, r: 11, aim: -Math.PI / 2,
       lives: 3, maxLives: 3, invulnerable: 0, dashes: 1, dashRecharge: 0, dashTime: 0, dashX: 0, dashY: -1,
       fireCooldown: 0, weapon: 0, shield: 0 },
     aim: { x: 900, y: 360 }, enemies: [], shots: [], hostile: [], particles: [], rings: [], labels: [], links: [],
     pickups: [], chainQueue: [], spawnQueue: [], mods: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
-    unlocked: [true, false, false, false, false], history: [], draft: [], draftAge: 0,
+    unlocked: [true, false, false, false, false, false, false], history: [], draft: [], draftAge: 0,
     combo: 0, chainHits: 0, comboTime: 0, multiplier: 1, grazeCharge: 0, grazeDecay: 0, nova: 0,
     feel: createFeel(), boss: null, cause: '', deathWave: 0, deathMarker: null,
     lastUnlock: '', loopWon: false, goalClaimed: false,
     stats: { kills: 0, maxChain: 0, maxHits: 0, bestMultiplier: 1, grazes: 0, dashKills: 0, novaKills: 0,
-      titans: 0, waves: 0, shots: 0, scoreFromChains: 0, coinsEarned: 0, coinsSpent: 0, waveTimes: [], elapsed: 0 },
+      titans: 0, bounties:0, waves: 0, shots: 0, scoreFromChains: 0, coinsEarned: 0, coinsSpent: 0, waveTimes: [], elapsed: 0 },
   };
   try { world.best = Number(localStorage.getItem('lumen.chain.best.v1')) || 0; } catch {}
   world.saveBest = () => {
@@ -43,6 +43,10 @@ export function startRun(world) { world.mode = 'playing'; world.audio.unlock(); 
 
 export function damageEnemy(world, enemy, amount, source = 'shot', half = false) {
   if (enemy.dead || enemy.warning > 0) return;
+  if(enemy.type===9 && !enemy.boss && ['shot','frost','vortex','orbit'].includes(source)) {
+    const from=angleTo(enemy,world.player);
+    if(Math.cos(from-enemy.facing)>.15) {amount*=.2;enemy.armorFlash=.15;}
+  }
   enemy.hp -= amount; enemy.flash = 0.12;
   if (enemy.hp <= 0) detonate(world, enemy, source, half);
 }
@@ -54,15 +58,20 @@ export function detonate(world, enemy, source = 'shot', half = false) {
   world.combo = world.comboTime > 0 ? Math.min(16, world.combo + 1) : 1;
   world.comboTime = 3;
   const depth = world.combo;
-  const coins = 1 + Math.floor(depth / 4);
+  const baseCoins=1+Math.floor(depth/4);
+  world.coinFraction+=baseCoins*(world.mods.greed?1.5:1);
+  const coins=Math.floor(world.coinFraction);world.coinFraction-=coins;
   world.coins += coins; world.stats.coinsEarned += coins;
   const base = enemy.boss ? 5000 : ENEMY_TYPES[enemy.type].score;
   const points = Math.round(base * depth * world.multiplier * (half ? 0.5 : 1));
-  world.score += points; world.stats.kills++; world.stats.maxChain = Math.max(world.stats.maxChain, depth);
+  world.score += points;
+  if(enemy.bounty) { const reward=2000*Math.ceil(world.wave/5);world.score+=reward;world.coins+=10;world.stats.coinsEarned+=10;world.stats.bounties++;
+    world.feel.notices=world.feel.notices.filter(n=>!n.text.startsWith('HUNT /'));world.bounty={...enemy.bounty,complete:true};notice(world,'BOUNTY CLAIMED / +'+reward.toLocaleString('en-US')); }
+  world.stats.kills++; world.stats.maxChain = Math.max(world.stats.maxChain, depth);
   if (depth > 1) world.stats.scoreFromChains += points;
   if (source === 'dash') world.stats.dashKills++;
   if (half) world.stats.novaKills++;
-  world.nova = clamp(world.nova + (1.4 + depth * 0.16) * (1 + world.mods.nova * 0.35), 0, 100);
+  world.nova = clamp(world.nova + (1.4 + depth * 0.16) * (1 + world.mods.nova * 0.35) * (world.mods.overdrive && world.player.lives===1?2:1), 0, 100);
   if (world.nova >= 100 && !world.novaAnnounced) { notice(world, 'NOVA READY — Q', '#b58aff'); world.novaAnnounced = true; }
   burst(world, enemy.x, enemy.y, enemy.color, enemy.boss ? 100 : 19 + Math.min(15, depth), enemy.boss ? 3 : 1 + depth * 0.035);
   chainBurst(world, enemy.x, enemy.y, depth);
@@ -75,7 +84,7 @@ export function detonate(world, enemy, source = 'shot', half = false) {
   queueBlast(world, enemy, radius, half, false);
   if (world.mods.echo) world.chainQueue.push({ at: world.time + 0.4, echo: true, x: enemy.x, y: enemy.y, radius, half });
   if (!enemy.boss) {
-    splitEnemy(world, enemy);
+    splitEnemy(world, enemy, source);
     world.pickups.push({ x: enemy.x, y: enemy.y, vx: world.rng.range(-45, 45), vy: world.rng.range(-45, 45), life: 14 });
   } else {
     world.stats.titans++; world.player.lives = Math.min(world.player.maxLives, world.player.lives + 1);
@@ -89,8 +98,10 @@ export function detonate(world, enemy, source = 'shot', half = false) {
   }
 }
 function queueBlast(world, origin, radius, half, echo) {
+  const targets=world.enemies.filter(e=>!e.dead && e.warning<=0 && !e.pending);
+  const far=world.mods.lightning?targets.filter(e=>distance(origin,e)>radius+e.r).sort((a,b)=>distance(origin,a)-distance(origin,b))[0]:null;
   for (const target of world.enemies) {
-    if (target.dead || target.warning > 0 || target.pending || distance(origin, target) > radius + target.r) continue;
+    if (target.dead || target.warning > 0 || target.pending || (distance(origin, target) > radius + target.r && (target!==far || distance(origin,target)>radius+130))) continue;
     target.pending = true;
     world.chainQueue.push({ at: world.time + 0.065 + distance(origin, target) * 0.00045,
       target: target.id, origin: { x: origin.x, y: origin.y }, half, echo });
@@ -114,6 +125,7 @@ export function graze(world, source) {
     world.grazeCharge -= 1; world.multiplier++; notice(world, 'RISK MULTIPLIER ×' + world.multiplier, '#ffd88a');
   }
   world.stats.bestMultiplier = Math.max(world.stats.bestMultiplier, world.multiplier);
+  world.feel.notices=world.feel.notices.filter(n=>!n.text.startsWith('RISK MULTIPLIER') || n.text.endsWith('×'+world.multiplier));
   floatText(world, source.x, source.y - 15, 'GRAZE', '#ffd88a', 13); world.audio.effect('graze');
 }
 export function hitPlayer(world, cause, source) {
@@ -123,6 +135,7 @@ export function hitPlayer(world, cause, source) {
     p.shield--; p.invulnerable = 1; burst(world, p.x, p.y, '#88ffbc', 32, 1.5);
     notice(world, 'SHIELD BROKEN', '#88ffbc'); world.audio.effect('hit'); return true;
   }
+  world.feel.notices=world.feel.notices.filter(n=>!n.text.startsWith('RISK MULTIPLIER'));
   p.lives--; p.invulnerable = 2.3; world.multiplier = 1; world.grazeCharge = 0;
   world.combo = 0; world.chainHits = 0; world.comboTime = 0;
   world.cause = cause; world.deathWave = world.wave;
@@ -130,6 +143,9 @@ export function hitPlayer(world, cause, source) {
   burst(world, p.x, p.y, '#fff0ca', 52, 1.7); impact(world, 11, true); world.audio.effect('hit');
   notice(world, 'HIT BY ' + cause + ' / ×1', '#ff6a7d');
   if (source && !source.boss && source.type !== undefined && !source.dead) world.damageEnemy(source, 100, 'revenge');
+  if(p.lives<=0 && world.mods.wind && !world.windUsed) {
+    world.windUsed=true;p.lives=1;p.invulnerable=3;world.cause='';notice(world,'SECOND WIND / 1 HEART','#88ffbc');return true;
+  }
   if (p.lives <= 0) {
     world.mode = 'over'; world.audio.effect('over'); world.saveBest();
     clearCombatText(world);
@@ -219,7 +235,7 @@ export function stepWorld(world, dt, controls = {}) {
   if (world.comboTime > 0) world.comboTime = Math.max(0, world.comboTime - dt);
   if (world.comboTime === 0) { world.combo = 0; world.chainHits = 0; }
   world.grazeDecay -= dt;
-  if (world.grazeDecay <= 0 && world.multiplier > 1) { world.multiplier--; world.grazeDecay = 7; }
+  if (world.grazeDecay <= 0 && world.multiplier > 1) { world.multiplier--; world.grazeDecay = 7; world.feel.notices=world.feel.notices.filter(n=>!n.text.startsWith('RISK MULTIPLIER')); }
   if (world.deathMarker) world.deathMarker.life -= dt;
   if (world.mode === 'playing') updateWaves(world, dt);
 }

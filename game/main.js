@@ -4,6 +4,7 @@ import { SynthAudio } from './audio.js';
 import { createWorld, startRun, stepWorld, continueLoop } from './world.js';
 import { renderGame } from './render.js';
 import { clearCombatText } from './feel.js';
+import { WEAPONS } from './weapons.js';
 import { SHOP_LAYOUT } from './shop.js';
 
 const canvas = document.querySelector('#game');
@@ -68,7 +69,7 @@ function handleControls() {
     }
     return { ...(choice >= 0 ? { choice } : {}), ...(buy >= 0 ? { buy } : {}) };
   }
-  for (let i = 0; i < 5; i++) if (input.take('Digit' + (i + 1), 'Numpad' + (i + 1)) && world.unlocked[i]) world.player.weapon = i;
+  for (let i = 0; i < WEAPONS.length; i++) if (input.take('Digit' + (i + 1), 'Numpad' + (i + 1)) && world.unlocked[i]) world.player.weapon = i;
   const { x, y } = movement();
   const dash = input.take('ShiftLeft', 'ShiftRight', 'Dash');
   const blast = input.take('KeyQ') || (world.nova >= 100 && input.take('Space'));

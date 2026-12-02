@@ -7,7 +7,7 @@ const source = readFileSync(new URL('./playtest.mjs', import.meta.url), 'utf8');
 const window = {};
 new Function('window', source.slice(source.indexOf('window.bot = function'), source.indexOf('  window.advanceBot')))(window);
 const rows = [];
-for (let weapon = 0; weapon < 5; weapon++) {
+for (let weapon = 0; weapon < WEAPONS.length; weapon++) {
   let clears = 0, kills = 0, livesLost = 0, seconds = 0;
   for (const wave of [9, 10, 11, 12]) for (const seed of [1729, 4421, 8821]) {
     const w = createWorld({ effect() {}, unlock() {} }, seed);

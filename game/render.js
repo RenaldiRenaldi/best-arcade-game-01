@@ -81,7 +81,7 @@ function drawCore(ctx, world) {
   // LUMEN's last star is a fractured amber heart; resonance closes its fragments.
   const resonance = world.feel.chainTime > 0 ? world.feel.chainDepth / 16 : 0;
   const beat = 1 + Math.pow(Math.max(0, Math.sin(world.time * 3.5)), 9) * 0.12 + resonance * 0.12;
-  ctx.save(); ctx.globalAlpha = world.boss ? 0.35 : 1; ctx.translate(CORE.x, CORE.y); ctx.scale(beat * 1.45, beat * 1.45);
+  ctx.save(); ctx.globalAlpha = world.boss ? 0.65 : 1; ctx.translate(CORE.x, CORE.y); ctx.scale(beat * 1.45, beat * 1.45);
   const halo = ctx.createRadialGradient(0, 0, 15, 0, 0, 112);
   halo.addColorStop(0, '#ffba5270'); halo.addColorStop(1, '#ffbe4d00');
   ctx.fillStyle = halo; ctx.fillRect(-112, -112, 224, 224);
@@ -121,12 +121,12 @@ function drawShots(ctx, world) {
 function drawEnemies(ctx, world) {
   for (const enemy of world.enemies) {
     if (enemy.dead) continue;
-    const alpha = enemy.warning > 0 ? clamp(1 - enemy.warning / 0.85, 0.1, 0.75) : 1;
+    const alpha = (enemy.visibility || 1) * (enemy.warning > 0 ? clamp(1 - enemy.warning / 0.85, 0.1, 0.75) : 1);
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(enemy.x, enemy.y);
     const pulse = 1 + Math.sin(world.time * 4 + enemy.phase) * 0.07;
     if (enemy.boss) { ctx.restore(); drawTitan(ctx, world, enemy); continue; }
     ctx.scale(1.2, 1.2);
-    ctx.rotate(enemy.phase + world.time * 0.24);
+    ctx.rotate(enemy.type===9?enemy.facing:enemy.phase + world.time * 0.24);
     const threat = Math.hypot(enemy.x - world.player.x, enemy.y - world.player.y) < 145;
     // A glassy dark body, a hot rim and a white glint keep silhouettes readable.
     const glass = ctx.createRadialGradient(-enemy.r * 0.3, -enemy.r * 0.38, 1, 0, 0, enemy.r);
@@ -139,6 +139,10 @@ function drawEnemies(ctx, world) {
       ctx.strokeStyle = enemy.color; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(0, 0, enemy.r + 7, 0, TAU); ctx.stroke(); ctx.restore();
     }
     drawEnemySilhouette(ctx, enemy.type, enemy.r * pulse, enemy.flash > 0 ? '#ffffff' : enemy.color, enemy.flash > 0 ? 4.2 : 3.2);
+    if(enemy.bounty) {
+      ctx.save();ctx.rotate(-(enemy.type===9?enemy.facing:enemy.phase+world.time*.24));
+      ctx.strokeStyle='#fff0ca';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-enemy.r-11);ctx.lineTo(-8,-enemy.r-3);ctx.lineTo(8,-enemy.r-3);ctx.lineTo(10,-enemy.r-11);ctx.lineTo(0,-enemy.r-6);ctx.closePath();ctx.stroke();ctx.restore();
+    }
     // Every type has an inner mark, not just an outline colour.
     if (enemy.type === 0 || enemy.type === 2 || enemy.type === 5) {
       polygon(ctx, 0, 0, enemy.r * 0.4, 4, Math.PI / 4, '#fff0ca', false, 1.4);
@@ -173,7 +177,17 @@ function drawEnemies(ctx, world) {
 function drawEnemySilhouette(ctx, type, radius, color, line = 2.5) {
   ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = line;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.shadowColor = color; ctx.shadowBlur = 7;
-  if (type === 4) {
+  if(type===8) {
+    ctx.beginPath();ctx.arc(0,0,radius,.6,TAU-.6);ctx.bezierCurveTo(-radius*.3,radius*.8,-radius*.3,-radius*.8,Math.cos(.6)*radius,Math.sin(.6)*radius);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-radius*.3,0);ctx.lineTo(radius*.4,0);ctx.stroke();
+  } else if(type===9) {
+    ctx.beginPath();ctx.moveTo(-radius,-radius*.8);ctx.lineTo(radius*.6,-radius*.8);ctx.lineTo(radius,0);ctx.lineTo(radius*.6,radius*.8);ctx.lineTo(-radius,radius*.8);ctx.closePath();ctx.stroke();
+    ctx.lineWidth=line*1.8;ctx.beginPath();ctx.moveTo(radius*.65,-radius*.9);ctx.lineTo(radius*1.1,0);ctx.lineTo(radius*.65,radius*.9);ctx.stroke();
+  } else if(type===10) {
+    ctx.beginPath();ctx.moveTo(radius,0);ctx.lineTo(-radius,-radius*.9);ctx.lineTo(-radius*.35,0);ctx.lineTo(-radius,radius*.9);ctx.closePath();ctx.stroke();
+  } else if(type===11) {
+    polygon(ctx,-radius*.3,0,radius*.82,3,0,color,false,line);polygon(ctx,radius*.3,0,radius*.82,3,Math.PI,color,false,line);
+  } else if (type === 4) {
     ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.25, radius * 0.42, -0.55, 0, TAU); ctx.stroke();
   } else if (type === 2) {
@@ -228,11 +242,18 @@ function drawTitan(ctx, world, boss) {
     for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); polygon(ctx, boss.r * 0.65, 0, 15, 3, 0, tint, true, 2.4); }
     polygon(ctx, 0, 0, boss.r * 0.58, 6, 0, '#d8ffea', false, 3);
     if (boss.charging) text(ctx, 'CHARGING', 0, -boss.r - 16, 12, '#fff', { align: 'center', shadow: tint });
-  } else {
+  } else if(boss.titan===2) {
     polygon(ctx, 0, 0, boss.r, 6, 0, tint, true, 4);
     polygon(ctx, 0, 0, boss.r * 0.76, 6, Math.PI / 6, '#f8eaff', false, 2);
     polygon(ctx, 0, 0, boss.r * 0.36, 4, Math.PI / 4, '#fff0ca', true, 1.5);
     for (let i = 0; i < 3; i++) { const a = i * TAU / 3; glowDot(ctx, Math.cos(a) * boss.r * 0.49, Math.sin(a) * boss.r * 0.49, 5, '#fff0ca'); }
+  }
+  else if(boss.titan===3) {
+    for(let i=0;i<12;i++) {ctx.rotate(TAU/12);ctx.strokeStyle=tint;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(boss.r*.7,-13);ctx.lineTo(boss.r*1.13,0);ctx.lineTo(boss.r*.7,13);ctx.stroke();}
+    polygon(ctx,0,0,boss.r*.68,8,0,'#fff0ca',false,4);glowDot(ctx,0,0,23,tint,.8);
+  } else {
+    for(const side of [-1,1]) {ctx.save();ctx.translate(side*boss.r*.42,0);ctx.strokeStyle=tint;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,boss.r*.65,side<0?.6:Math.PI+.6,side<0?TAU-.6:Math.PI+TAU-.6);ctx.stroke();glowDot(ctx,0,0,12,'#fff0ca');ctx.restore();}
+    polygon(ctx,0,0,boss.r*.3,4,Math.PI/4,'#ffd88a',false,3);
   }
   ctx.restore();
 }
@@ -400,7 +421,7 @@ function drawHud(ctx, world) {
   if (world.boss && !world.boss.dead) drawBossBar(ctx, world.boss);
 }
 function drawLoadout(ctx, world) {
-  const p = world.player, start = 470, top = 648;
+  const p = world.player, start = 405, top = 648;
   for (let index = 0; index < WEAPONS.length; index++) {
     const weapon = WEAPONS[index], selected = p.weapon === index, unlocked = world.unlocked[index];
     const x = start + index * 66;
@@ -508,7 +529,7 @@ function drawDraft(ctx, world) {
     text(ctx, upgrade.description, x + 17, topY + 107, 16, '#eef0ee', { weight: 600 });
     text(ctx, upgrade.detail, x + 17, topY + 131, 17, '#ddcdb5', { weight: 500 });
     const stack = world.mods[upgrade.id];
-    text(ctx, stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 152, 13, stack ? upgrade.color : '#8291ad', { weight: 800 });
+    text(ctx, upgrade.id==='blessing' ? 'CAPACITY '+world.player.maxLives+'/4 / HEAL 1' : upgrade.id==='wind' && world.windUsed ? 'REVIVE USED THIS RUN' : stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 152, 13, stack ? upgrade.color : '#8291ad', { weight: 800 });
     if (highlighted) {
       rounded(ctx, x + 15, topY + 163, cardWidth - 30, 21, 8, 'rgba(255,216,138,.11)', 'rgba(255,216,138,.52)');
       text(ctx, 'PRESS ' + (index + 1) + '  /  PICK THIS', x + cardWidth / 2, topY + 174, 14, '#c9f9ff', { align: 'center', weight: 800 });
@@ -587,7 +608,7 @@ function drawVictory(ctx, world) {
   rounded(ctx, 452, 294, 376, 92, 17, 'rgba(255,216,138,.09)', 'rgba(255,216,138,.47)');
   text(ctx, 'RUN SCORE', 640, 319, 10, '#c7b891', { align: 'center', weight: 800 });
   text(ctx, formatScore(world.score), 640, 357, 34, '#fff0ca', { align: 'center', weight: 900 });
-  const rows = ['MAX CHAIN ×' + world.stats.maxChain, 'VOID TITANS ' + world.stats.titans + ' / 3', 'BEST RISK ×' + world.stats.bestMultiplier];
+  const rows = ['MAX CHAIN ×' + world.stats.maxChain, 'VOID TITANS ' + world.stats.titans + ' / 5', 'BEST RISK ×' + world.stats.bestMultiplier];
   rows.forEach((line, index) => text(ctx, line, 640, 427 + index * 24, 13, index === 0 ? '#ffd88a' : '#d4c7aa', { align: 'center', weight: 800 }));
   rounded(ctx, 456, 529, 368, 48, 13, 'rgba(255,216,138,.1)', 'rgba(255,216,138,.7)');
   text(ctx, 'PRESS ENTER / ENTER STAGE 3', 640, 553, 13, '#ecfcff', { align: 'center', weight: 800 });
@@ -624,36 +645,36 @@ function drawFieldGuide(ctx, world) {
 }
 function drawEnemyGuide(ctx, world) {
   ENEMY_TYPES.forEach((enemy, index) => {
-    const column = index % 4, row = Math.floor(index / 4), x = 162 + column * 244, y = 298 + row * 139;
-    rounded(ctx, x, y, 226, 126, 11, 'rgba(106,130,178,.05)', enemy.color + '44');
+    const column = index % 4, row = Math.floor(index / 4), x = 162 + column * 244, y = 294 + row * 99;
+    rounded(ctx, x, y, 226, 93, 11, 'rgba(106,130,178,.05)', enemy.color + '44');
     ctx.save(); ctx.translate(x + 29, y + 29); ctx.rotate(index === 2 ? world.time * 0.7 : 0);
     drawEnemySilhouette(ctx, index, 17, enemy.color, 2); ctx.restore();
     text(ctx, enemy.name, x + 56, y + 23, 17, enemy.color, { weight: 800 });
     text(ctx, 'WAVE ' + enemy.intro + '   /   ' + enemy.score + ' BASE', x + 56, y + 44, 12, '#8c9dbb', { weight: 800 });
-    wrappedText(ctx, enemy.hint, x + 14, y + 70, 198, 17, '#ded4c5', 23);
+    wrappedText(ctx, enemy.hint, x + 14, y + 61, 198, 14, '#ded4c5', 17);
   });
 }
 function drawWeaponGuide(ctx, world) {
   WEAPONS.forEach((weapon, index) => {
-    const y = 295 + index * 55, unlocked = world.unlocked[index];
-    rounded(ctx, 162, y, 956, 48, 10, unlocked ? weapon.color + '09' : 'rgba(106,130,178,.035)', unlocked ? weapon.color + '55' : '#23324d');
-    rounded(ctx, 176, y + 8, 32, 32, 8, weapon.color + '16', weapon.color + '77');
-    text(ctx, String(index + 1), 192, y + 24, 15, weapon.color, { align: 'center', weight: 800 });
-    text(ctx, weapon.name, 224, y + 15, 17, weapon.color, { weight: 800 });
-    text(ctx, weapon.description, 224, y + 35, 16, '#a7b7d1', { weight: 500 });
+    const y = 292 + index * 41, unlocked = world.unlocked[index];
+    rounded(ctx, 162, y, 956, 38, 10, unlocked ? weapon.color + '09' : 'rgba(106,130,178,.035)', unlocked ? weapon.color + '55' : '#23324d');
+    rounded(ctx, 176, y + 5, 28, 28, 8, weapon.color + '16', weapon.color + '77');
+    text(ctx, String(index + 1), 192, y + 19, 14, weapon.color, { align: 'center', weight: 800 });
+    text(ctx, weapon.name, 224, y + 12, 15, weapon.color, { weight: 800 });
+    text(ctx, weapon.description, 224, y + 28, 13, '#a7b7d1', { weight: 500 });
     text(ctx, index === 0 ? 'STARTER' : 'CLEAR WAVE ' + String(weapon.unlock).padStart(2, '0'), 875, y + 18, 14, '#9cadc9', { align: 'right', weight: 800 });
-    text(ctx, unlocked ? 'UNLOCKED' : 'LOCKED', 1097, y + 24, 15, unlocked ? '#88ffbc' : '#5e7196', { align: 'right', weight: 800 });
+    text(ctx, unlocked ? 'UNLOCKED' : 'LOCKED', 1097, y + 19, 14, unlocked ? '#88ffbc' : '#5e7196', { align: 'right', weight: 800 });
   });
   text(ctx, 'CLEAR WAVES TO UNLOCK WEAPONS. DRAFT UPGRADES TO BUILD YOUR CHAIN.', 640, 584, 17, '#9cadc9', { align: 'center', weight: 700 });
 }
 function drawUpgradeGuide(ctx, world) {
   UPGRADES.forEach((upgrade, index) => {
-    const x = 162 + index % 3 * 326, y = 295 + Math.floor(index / 3) * 70;
-    rounded(ctx, x, y, 304, 62, 10, 'rgba(106,130,178,.045)', upgrade.color + '42');
+    const x = 162 + index % 4 * 244, y = 295 + Math.floor(index / 4) * 70;
+    rounded(ctx, x, y, 226, 62, 10, 'rgba(106,130,178,.045)', upgrade.color + '42');
     text(ctx, upgrade.icon, x + 22, y + 22, 20, upgrade.color, { align: 'center', weight: 800 });
-    text(ctx, upgrade.name, x + 44, y + 18, 16, upgrade.color, { weight: 800 });
-    text(ctx, world.mods[upgrade.id] + '/' + upgrade.max, x + 285, y + 17, 14, '#8ea2c5', { align: 'right', weight: 800 });
-    text(ctx, upgrade.description, x + 13, y + 44, 16, '#b5c4da', { weight: 500 });
+    text(ctx, upgrade.name, x + 37, y + 18, 13, upgrade.color, { weight: 800 });
+    text(ctx, world.mods[upgrade.id] + '/' + upgrade.max, x + 210, y + 17, 14, '#8ea2c5', { align: 'right', weight: 800 });
+    text(ctx, upgrade.description, x + 10, y + 44, 12, '#b5c4da', { weight: 500 });
   });
 }
 function drawChainGuide(ctx, world) {

@@ -10,26 +10,26 @@
       "path": "screenshots/02-titan.jpg",
       "target": "boss",
       "seed": 443424806,
-      "frame": 3544,
-      "wave": 5,
+      "frame": 10103,
+      "wave": 10,
       "stage": {
-        "name": "EMBER WAKE",
-        "flavor": "ONE LAST STAR AGAINST THE DARK",
-        "center": "#241a29",
-        "middle": "#111026",
-        "edge": "#050719",
-        "glow": "#ffb54430",
-        "rim": "#b58a65",
-        "number": 1,
-        "count": 1,
-        "speed": 1,
-        "tightness": 1
+        "name": "GOLDEN DEEP",
+        "flavor": "THE DEEP GROWS HUNGRIER",
+        "center": "#443019",
+        "middle": "#211a20",
+        "edge": "#0c0a19",
+        "glow": "#ffc34f45",
+        "rim": "#dbb565",
+        "number": 2,
+        "count": 1.25,
+        "speed": 1.1,
+        "tightness": 0.8
       },
       "stageClear": null,
       "mode": "playing",
-      "score": 306050,
-      "lives": 4,
-      "coins": 738,
+      "score": 1345090,
+      "lives": 2,
+      "coins": 2823,
       "shop": [
         {
           "item": "bomb",
@@ -54,42 +54,48 @@
         {
           "item": "life",
           "price": 150,
-          "status": "MAX LIFE"
+          "status": "BUY"
         }
       ],
       "pendingItems": [],
-      "maxLives": 4,
-      "chain": 16,
-      "chainBannerShown": false,
-      "hitsShown": 19,
+      "maxLives": 3,
+      "chain": 6,
+      "chainBannerShown": true,
+      "hitsShown": 6,
       "multiplier": 1,
-      "weapon": 2,
+      "weapon": 4,
       "stats": {
-        "kills": 168,
+        "kills": 549,
         "maxChain": 16,
-        "maxHits": 49,
-        "bestMultiplier": 1,
-        "grazes": 0,
+        "maxHits": 125,
+        "bestMultiplier": 3,
+        "grazes": 9,
         "dashKills": 0,
-        "novaKills": 21,
-        "titans": 0,
-        "waves": 4,
-        "shots": 573,
-        "scoreFromChains": 289265,
-        "coinsEarned": 738,
+        "novaKills": 82,
+        "titans": 1,
+        "bounties": 10,
+        "waves": 9,
+        "shots": 980,
+        "scoreFromChains": 1252630,
+        "coinsEarned": 2823,
         "coinsSpent": 0,
         "waveTimes": [
           9.750000000000064,
-          12.333333333333526,
-          13.916666666666938,
-          14.63333333333364
+          12.483333333333533,
+          14.200000000000285,
+          15.333333333333675,
+          14.266666666666955,
+          20.65000000000011,
+          20.45000000000012,
+          22.733333333333324,
+          23.933333333333255
         ],
-        "elapsed": 58.016666666664655
+        "elapsed": 166.00000000002424
       },
       "history": [
         {
           "wave": 1,
-          "upgrade": "SHIELD"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 2,
@@ -97,16 +103,162 @@
         },
         {
           "wave": 3,
-          "upgrade": "CORE BLESSING"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 4,
+          "upgrade": "CHAIN RADIUS"
+        },
+        {
+          "wave": 5,
+          "upgrade": "CHAIN LIGHTNING"
+        },
+        {
+          "wave": 6,
           "upgrade": "TWIN SHOT"
+        },
+        {
+          "wave": 7,
+          "upgrade": "RAPID FIRE"
+        },
+        {
+          "wave": 8,
+          "upgrade": "SWIFT"
+        },
+        {
+          "wave": 9,
+          "upgrade": "CHAIN ECHO"
         }
       ],
-      "boss": "HOLLOW STAR",
-      "bossHp": 80.00000000000006,
-      "observations": []
+      "boss": "THE MAW",
+      "bossHp": 143.66666666666669,
+      "bossMaxHp": 155,
+      "enemiesAlive": 46,
+      "bullets": 40,
+      "visibleLinks": 3,
+      "activeBlasts": 6,
+      "notices": [
+        {
+          "text": "BOUNTY CLAIMED / +4,000",
+          "color": "#ffd88a",
+          "life": 2.783333333333333
+        },
+        {
+          "text": "HIT BY THE MAW CROSSFIRE / ×1",
+          "color": "#ff6a7d",
+          "life": 2.533333333333334
+        }
+      ],
+      "draft": [
+        {
+          "id": "graze",
+          "name": "GRAZE WINDOW",
+          "owned": 0,
+          "max": 3
+        },
+        {
+          "id": "echo",
+          "name": "CHAIN ECHO",
+          "owned": 1,
+          "max": 1
+        },
+        {
+          "id": "overdrive",
+          "name": "OVERDRIVE",
+          "owned": 0,
+          "max": 1
+        }
+      ],
+      "observations": [
+        {
+          "text": "GRAZE",
+          "x": 452,
+          "y": 544.0666666666627,
+          "size": 13,
+          "width": 62.25,
+          "life": 0.21666666666666556
+        },
+        {
+          "text": "GRAZE",
+          "x": 439.55151722757114,
+          "y": 569.2900688639975,
+          "size": 13,
+          "width": 62.25,
+          "life": 0.23333333333333223
+        },
+        {
+          "text": "GRAZE",
+          "x": 505.5787968959465,
+          "y": 585.5333333333324,
+          "size": 13,
+          "width": 62.25,
+          "life": 0.3833333333333322
+        },
+        {
+          "text": "GRAZE",
+          "x": 720,
+          "y": 324.2666666666673,
+          "size": 13,
+          "width": 62.25,
+          "life": 0.5166666666666655
+        },
+        {
+          "text": "GRAZE",
+          "x": 529.7732676194319,
+          "y": 539.0794947430405,
+          "size": 13,
+          "width": 62.25,
+          "life": 0.5499999999999989
+        },
+        {
+          "text": "+380",
+          "x": 444.73683408854725,
+          "y": 442.0351579827723,
+          "size": 17,
+          "width": 64.2,
+          "life": 0.7999999999999997
+        },
+        {
+          "text": "+180",
+          "x": 396.5237136757906,
+          "y": 389.5519052952695,
+          "size": 17,
+          "width": 64.2,
+          "life": 0.8666666666666666
+        },
+        {
+          "text": "+270",
+          "x": 396.3575303350318,
+          "y": 494.1273800645546,
+          "size": 17,
+          "width": 64.2,
+          "life": 0.8833333333333333
+        },
+        {
+          "text": "+1,200",
+          "x": 489.6921455334785,
+          "y": 478.62019130885636,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.9
+        },
+        {
+          "text": "+2,100",
+          "x": 640.8023451223078,
+          "y": 335,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.9
+        },
+        {
+          "text": "+540",
+          "x": 377.9697235096415,
+          "y": 358.2843048407941,
+          "size": 17,
+          "width": 64.2,
+          "life": 0.9
+        }
+      ]
     },
     {
       "path": "screenshots/01-chain.jpg",
@@ -129,9 +281,9 @@
       },
       "stageClear": null,
       "mode": "playing",
-      "score": 456725,
-      "lives": 2,
-      "coins": 848,
+      "score": 488810,
+      "lives": 3,
+      "coins": 947,
       "shop": [
         {
           "item": "bomb",
@@ -160,39 +312,40 @@
         }
       ],
       "pendingItems": [],
-      "maxLives": 4,
+      "maxLives": 3,
       "chain": 16,
       "chainBannerShown": true,
       "hitsShown": 16,
       "multiplier": 4,
       "weapon": 0,
       "stats": {
-        "kills": 193,
+        "kills": 203,
         "maxChain": 16,
-        "maxHits": 49,
+        "maxHits": 48,
         "bestMultiplier": 4,
-        "grazes": 24,
+        "grazes": 12,
         "dashKills": 0,
-        "novaKills": 21,
+        "novaKills": 11,
         "titans": 1,
+        "bounties": 6,
         "waves": 5,
-        "shots": 621,
-        "scoreFromChains": 428465,
-        "coinsEarned": 848,
+        "shots": 610,
+        "scoreFromChains": 446720,
+        "coinsEarned": 947,
         "coinsSpent": 0,
         "waveTimes": [
           9.750000000000064,
-          12.333333333333526,
-          13.916666666666938,
-          14.63333333333364,
-          15.016666666666993
+          12.483333333333533,
+          14.200000000000285,
+          15.333333333333675,
+          14.266666666666955
         ],
-        "elapsed": 82.33333333334417
+        "elapsed": 71.89166666666887
       },
       "history": [
         {
           "wave": 1,
-          "upgrade": "SHIELD"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 2,
@@ -200,159 +353,187 @@
         },
         {
           "wave": 3,
-          "upgrade": "CORE BLESSING"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 4,
-          "upgrade": "TWIN SHOT"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 5,
-          "upgrade": "TWIN SHOT"
+          "upgrade": "CHAIN LIGHTNING"
+        }
+      ],
+      "enemiesAlive": 5,
+      "bullets": 3,
+      "visibleLinks": 11,
+      "activeBlasts": 9,
+      "notices": [
+        {
+          "text": "BOUNTY CLAIMED / +4,000",
+          "color": "#ffd88a",
+          "life": 2.525000000000001
+        },
+        {
+          "text": "RISK MULTIPLIER ×4",
+          "color": "#ffd88a",
+          "life": 1.7666666666666702
+        }
+      ],
+      "draft": [
+        {
+          "id": "dash",
+          "name": "DASH CHARGE",
+          "owned": 0,
+          "max": 2
+        },
+        {
+          "id": "greed",
+          "name": "GREED",
+          "owned": 0,
+          "max": 1
+        },
+        {
+          "id": "lightning",
+          "name": "CHAIN LIGHTNING",
+          "owned": 1,
+          "max": 1
         }
       ],
       "observations": [
         {
-          "text": "GRAZE",
-          "x": 475.18373929618485,
-          "y": 348.08023062640444,
-          "size": 13,
-          "width": 62.25,
-          "life": 0.5500000000000013
+          "text": "+400",
+          "x": 1083.558675751322,
+          "y": 343.9717953282452,
+          "size": 17,
+          "width": 64.2,
+          "life": 0.08333333333333404
         },
         {
-          "text": "+1,200",
-          "x": 432.67545365668127,
-          "y": 391.54648924779013,
+          "text": "+1,440",
+          "x": 1062.3374526364714,
+          "y": 445.5296924622652,
           "size": 17,
           "width": 86.3,
-          "life": 0.5583333333333346
+          "life": 0.13333333333333403
         },
         {
-          "text": "+2,400",
-          "x": 439.0397509001521,
-          "y": 434.2954964337475,
+          "text": "+2,160",
+          "x": 1060.1832974355332,
+          "y": 500.4948796019801,
           "size": 17,
           "width": 86.3,
-          "life": 0.6500000000000009
+          "life": 0.16666666666666735
         },
         {
-          "text": "+3,000",
-          "x": 402.0864425229811,
-          "y": 490.92043088949566,
+          "text": "+4,000",
+          "x": 1033.5849661571597,
+          "y": 559.7322119454911,
           "size": 17,
           "width": 86.3,
-          "life": 0.6500000000000009
+          "life": 0.18333333333333401
         },
         {
-          "text": "+2,400",
-          "x": 452.966617085811,
-          "y": 519.9999999999995,
+          "text": "+4,000",
+          "x": 1038.686172467752,
+          "y": 290.99627859335203,
           "size": 17,
           "width": 86.3,
-          "life": 0.6500000000000009
+          "life": 0.18333333333333401
         },
         {
-          "text": "+5,000",
-          "x": 373.436467552783,
-          "y": 565.8200462005941,
+          "text": "+7,200",
+          "x": 1176.85,
+          "y": 343.20290886930263,
           "size": 17,
           "width": 86.3,
-          "life": 0.6583333333333342
+          "life": 0.208333333333334
         },
         {
-          "text": "+4,320",
-          "x": 601.117201132176,
-          "y": 328.2333333333329,
+          "text": "+7,000",
+          "x": 908.5860845171711,
+          "y": 346.3493783186057,
           "size": 17,
           "width": 86.3,
-          "life": 0.6583333333333342
+          "life": 0.22500000000000067
         },
         {
-          "text": "+8,400",
-          "x": 539.0869697416788,
-          "y": 392.93333333333294,
-          "size": 17,
-          "width": 86.3,
-          "life": 0.6833333333333341
-        },
-        {
-          "text": "+4,800",
-          "x": 577.5252301789566,
-          "y": 445.93333333333294,
+          "text": "+3,200",
+          "x": 675.5544130121854,
+          "y": 466.54750267592175,
           "size": 24,
           "width": 113.60000000000001,
-          "life": 0.6833333333333341
+          "life": 0.41666666666666785
         },
         {
           "text": "+10,800",
-          "x": 532.3418859043043,
-          "y": 484.93333333333294,
+          "x": 609.3033187653092,
+          "y": 539.348544465217,
           "size": 24,
           "width": 129.2,
-          "life": 0.6833333333333341
+          "life": 0.516666666666668
         },
         {
-          "text": "+8,000",
-          "x": 485.31841371244616,
-          "y": 565.4999999999998,
+          "text": "+15,200",
+          "x": 678.3319132034233,
+          "y": 586.3405037184552,
           "size": 24,
-          "width": 113.60000000000001,
-          "life": 0.7750000000000005
+          "width": 129.2,
+          "life": 0.5250000000000014
         },
         {
-          "text": "+8,800",
-          "x": 567.3887532902846,
-          "y": 526.4999999999998,
+          "text": "+13,200",
+          "x": 425.5374348501123,
+          "y": 324.73333333333267,
           "size": 24,
-          "width": 113.60000000000001,
-          "life": 0.7750000000000005
+          "width": 129.2,
+          "life": 0.5333333333333347
         },
         {
           "text": "+12,000",
-          "x": 773.0086941702783,
-          "y": 331.7333333333331,
+          "x": 551.7628097496228,
+          "y": 501.52224837241306,
           "size": 24,
           "width": 129.2,
-          "life": 0.7833333333333338
+          "life": 0.541666666666668
         },
         {
           "text": "+10,400",
-          "x": 710.6590063277166,
-          "y": 370.96666666666647,
+          "x": 752.9916908484973,
+          "y": 325.4333333333327,
           "size": 24,
           "width": 129.2,
-          "life": 0.7916666666666671
+          "life": 0.5583333333333346
         },
         {
-          "text": "+10,080",
-          "x": 127.62654846311409,
-          "y": 202.43333333333348,
+          "text": "+14,000",
+          "x": 876.0437026516062,
+          "y": 405.2999999999995,
           "size": 24,
           "width": 129.2,
+          "life": 0.625000000000001
+        },
+        {
+          "text": "+6,000",
+          "x": 1049.827758445073,
+          "y": 384.9044938929201,
+          "size": 24,
+          "width": 113.60000000000001,
           "life": 0.8083333333333337
         },
         {
-          "text": "+12,000",
-          "x": 667.9333704232813,
-          "y": 568.7666666666667,
+          "text": "+6,400",
+          "x": 1160,
+          "y": 205,
           "size": 24,
-          "width": 129.2,
-          "life": 0.8916666666666667
-        },
-        {
-          "text": "+19,200",
-          "x": 362.7548292097754,
-          "y": 335,
-          "size": 24,
-          "width": 129.2,
+          "width": 113.60000000000001,
           "life": 0.9
         }
       ],
       "riskReplay": {
         "variant": 0,
         "high": 4,
-        "grazes": 24,
+        "grazes": 12,
         "attempts": []
       }
     },
@@ -360,7 +541,7 @@
       "path": "screenshots/03-draft.jpg",
       "target": "draft",
       "seed": 443424806,
-      "frame": 192,
+      "frame": 901,
       "wave": 6,
       "stage": {
         "name": "GOLDEN DEEP",
@@ -377,9 +558,9 @@
       },
       "stageClear": null,
       "mode": "draft",
-      "score": 871585,
-      "lives": 2,
-      "coins": 1133,
+      "score": 1065510,
+      "lives": 3,
+      "coins": 1224,
       "shop": [
         {
           "item": "bomb",
@@ -410,40 +591,41 @@
       "pendingItems": [
         "bomb"
       ],
-      "maxLives": 4,
+      "maxLives": 3,
       "chain": 0,
       "chainBannerShown": false,
       "hitsShown": 0,
-      "multiplier": 4,
+      "multiplier": 2,
       "weapon": 3,
       "stats": {
-        "kills": 246,
+        "kills": 254,
         "maxChain": 16,
-        "maxHits": 69,
+        "maxHits": 67,
         "bestMultiplier": 4,
-        "grazes": 24,
+        "grazes": 12,
         "dashKills": 0,
-        "novaKills": 52,
+        "novaKills": 13,
         "titans": 1,
+        "bounties": 6,
         "waves": 6,
-        "shots": 641,
-        "scoreFromChains": 835825,
-        "coinsEarned": 1148,
+        "shots": 658,
+        "scoreFromChains": 1015920,
+        "coinsEarned": 1239,
         "coinsSpent": 15,
         "waveTimes": [
           9.750000000000064,
-          12.333333333333526,
-          13.916666666666938,
-          14.63333333333364,
-          15.016666666666993,
-          19.616666666666195
+          12.483333333333533,
+          14.200000000000285,
+          15.333333333333675,
+          14.266666666666955,
+          20.608333333333544
         ],
-        "elapsed": 85.26666666667734
+        "elapsed": 86.64166666666803
       },
       "history": [
         {
           "wave": 1,
-          "upgrade": "SHIELD"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 2,
@@ -451,15 +633,40 @@
         },
         {
           "wave": 3,
-          "upgrade": "CORE BLESSING"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 4,
-          "upgrade": "TWIN SHOT"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 5,
-          "upgrade": "TWIN SHOT"
+          "upgrade": "CHAIN LIGHTNING"
+        }
+      ],
+      "enemiesAlive": 0,
+      "bullets": 0,
+      "visibleLinks": 0,
+      "activeBlasts": 0,
+      "notices": [],
+      "draft": [
+        {
+          "id": "twin",
+          "name": "TWIN SHOT",
+          "owned": 1,
+          "max": 3
+        },
+        {
+          "id": "dash",
+          "name": "DASH CHARGE",
+          "owned": 0,
+          "max": 2
+        },
+        {
+          "id": "greed",
+          "name": "GREED",
+          "owned": 0,
+          "max": 1
         }
       ],
       "observations": []
@@ -468,7 +675,7 @@
       "path": "screenshots/04-signal-lost.jpg",
       "target": "over",
       "seed": 443424806,
-      "frame": 1897,
+      "frame": 1849,
       "wave": 8,
       "stage": {
         "name": "GOLDEN DEEP",
@@ -485,9 +692,9 @@
       },
       "stageClear": null,
       "mode": "over",
-      "score": 1329280,
+      "score": 1345670,
       "lives": 0,
-      "coins": 1609,
+      "coins": 1698,
       "shop": [
         {
           "item": "bomb",
@@ -516,41 +723,42 @@
         }
       ],
       "pendingItems": [],
-      "maxLives": 4,
+      "maxLives": 3,
       "chain": 0,
       "chainBannerShown": false,
       "hitsShown": 0,
       "multiplier": 1,
       "weapon": 2,
       "stats": {
-        "kills": 335,
+        "kills": 352,
         "maxChain": 16,
-        "maxHits": 77,
+        "maxHits": 75,
         "bestMultiplier": 4,
-        "grazes": 28,
+        "grazes": 15,
         "dashKills": 0,
-        "novaKills": 52,
+        "novaKills": 35,
         "titans": 1,
+        "bounties": 8,
         "waves": 7,
-        "shots": 773,
-        "scoreFromChains": 1282795,
-        "coinsEarned": 1624,
+        "shots": 754,
+        "scoreFromChains": 1278840,
+        "coinsEarned": 1713,
         "coinsSpent": 15,
         "waveTimes": [
           9.750000000000064,
-          12.333333333333526,
-          13.916666666666938,
-          14.63333333333364,
-          15.016666666666993,
-          19.616666666666195,
-          20.76666666666677
+          12.483333333333533,
+          14.200000000000285,
+          15.333333333333675,
+          14.266666666666955,
+          20.608333333333544,
+          20.45000000000012
         ],
-        "elapsed": 116.61666666667556
+        "elapsed": 117.1916666666663
       },
       "history": [
         {
           "wave": 1,
-          "upgrade": "SHIELD"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 2,
@@ -558,23 +766,48 @@
         },
         {
           "wave": 3,
-          "upgrade": "CORE BLESSING"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 4,
-          "upgrade": "TWIN SHOT"
+          "upgrade": "CHAIN RADIUS"
         },
         {
           "wave": 5,
-          "upgrade": "TWIN SHOT"
+          "upgrade": "CHAIN LIGHTNING"
         },
         {
           "wave": 6,
-          "upgrade": "CORE BLESSING"
+          "upgrade": "TWIN SHOT"
         },
         {
           "wave": 7,
           "upgrade": "RAPID FIRE"
+        }
+      ],
+      "enemiesAlive": 22,
+      "bullets": 1,
+      "visibleLinks": 0,
+      "activeBlasts": 1,
+      "notices": [],
+      "draft": [
+        {
+          "id": "rapid",
+          "name": "RAPID FIRE",
+          "owned": 1,
+          "max": 4
+        },
+        {
+          "id": "swift",
+          "name": "SWIFT",
+          "owned": 0,
+          "max": 3
+        },
+        {
+          "id": "piercing",
+          "name": "PIERCING",
+          "owned": 0,
+          "max": 3
         }
       ],
       "observations": []

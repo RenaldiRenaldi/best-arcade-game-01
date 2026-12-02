@@ -13,7 +13,7 @@ export function stageFor(wave) {
     tightness:number===1?1:number===2?0.8:Math.max(0.55,0.65*0.97**extra) };
 }
 export function stageType(rng, stage, maxType) {
-  const weights = stage.number===1?[8,6,5,5,3,2,2,1]:stage.number===2?[3,4,5,5,6,6,5,4]:[1,2,3,3,6,8,8,8];
+  const weights = stage.number===1?[8,6,5,5,3,2,2,1,0,0,0,0]:stage.number===2?[3,4,5,5,6,6,5,4,5,4,3,3]:[1,2,3,3,6,8,8,8,8,8,6,8];
   let roll=rng.next()*weights.slice(0,maxType+1).reduce((a,b)=>a+b,0);
   for(let type=0;type<=maxType;type++) { roll-=weights[type]; if(roll<0) return type; }
   return maxType;

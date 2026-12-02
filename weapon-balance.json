@@ -6,41 +6,57 @@
       "weapon": "PULSE",
       "trials": 12,
       "clears": 12,
-      "kills": 800,
+      "kills": 838,
       "livesLost": 0,
-      "meanSeconds": 16.69
+      "meanSeconds": 16.77
     },
     {
       "weapon": "SPREAD",
       "trials": 12,
       "clears": 12,
-      "kills": 812,
+      "kills": 886,
       "livesLost": 0,
-      "meanSeconds": 18.44
+      "meanSeconds": 19.33
     },
     {
       "weapon": "RAIL",
       "trials": 12,
       "clears": 12,
-      "kills": 800,
+      "kills": 898,
       "livesLost": 0,
-      "meanSeconds": 17.47
+      "meanSeconds": 17.26
     },
     {
       "weapon": "ORBIT",
       "trials": 12,
       "clears": 12,
-      "kills": 824,
+      "kills": 890,
       "livesLost": 0,
-      "meanSeconds": 20.2
+      "meanSeconds": 19.79
     },
     {
       "weapon": "NOVA LANCE",
       "trials": 12,
       "clears": 12,
-      "kills": 812,
+      "kills": 934,
       "livesLost": 0,
-      "meanSeconds": 19.17
+      "meanSeconds": 19.24
+    },
+    {
+      "weapon": "FROST",
+      "trials": 12,
+      "clears": 12,
+      "kills": 896,
+      "livesLost": 0,
+      "meanSeconds": 21.98
+    },
+    {
+      "weapon": "VORTEX",
+      "trials": 12,
+      "clears": 12,
+      "kills": 890,
+      "livesLost": 0,
+      "meanSeconds": 18.47
     }
   ]
 }

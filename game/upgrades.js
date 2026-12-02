@@ -1,4 +1,4 @@
-// Twelve stackable upgrades. The three-card draft uses a separate seeded stream.
+// Sixteen stackable upgrades. The three-card draft uses a separate seeded stream.
 import { clamp } from './config.js';
 import { announce, clearCombatText } from './feel.js';
 export const UPGRADES = [
@@ -13,7 +13,11 @@ export const UPGRADES = [
   { id: 'swift', name: 'SWIFT', tag: 'MOBILITY', icon: '↠', color: '#88ffbc', description: '+15% movement speed.', detail: 'Thread the gap.', max: 3 },
   { id: 'piercing', name: 'PIERCING', tag: 'OFFENSE', icon: '→', color: '#ffd88a', description: 'Shots pass through +1 enemy.', detail: 'Pierce the swarm.', max: 3 },
   { id: 'echo', name: 'CHAIN ECHO', tag: 'CHAINCRAFT', icon: '∞', color: '#f4c2a0', description: 'Every blast echoes after 0.4s.', detail: 'Catch the survivors.', max: 1 },
-  { id: 'blessing', name: 'CORE BLESSING', tag: 'DEFENSE', icon: '+', color: '#ffd88a', description: 'Add a heart (cap 4). Heal one.', detail: 'The star gives back.', max: 2 },
+  { id: 'blessing', name: 'CORE BLESSING', tag: 'DEFENSE', icon: '+', color: '#ffd88a', description: 'Capacity +1 (cap 4). Heal 1.', detail: 'At cap: heal one instead.', max: 2 },
+  { id:'lightning', name:'CHAIN LIGHTNING', tag:'CHAINCRAFT', icon:'↯', color:'#ffd88a', description:'Blast jumps to one far shard.', detail:'One extra target per blast.', max:1 },
+  { id:'wind', name:'SECOND WIND', tag:'DEFENSE', icon:'↺', color:'#88ffbc', description:'Revive once with 1 heart.', detail:'One return per run.', max:1 },
+  { id:'greed', name:'GREED', tag:'UTILITY', icon:'$', color:'#ffd88a', description:'Earn 50% more kill coins.', detail:'Fractional coins carry over.', max:1 },
+  { id:'overdrive', name:'OVERDRIVE', tag:'RISK / REWARD', icon:'!', color:'#ffa05c', description:'Double NOVA gain at 1 life.', detail:'Danger feeds the light.', max:1 },
 ];
 export function draftUpgrades(world) {
   clearCombatText(world);

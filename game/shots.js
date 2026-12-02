@@ -14,10 +14,16 @@ export function playerShot(world, angle, settings = {}) {
 export function updateShots(world, dt, hostileScale = 1) {
   for (const shot of world.shots) {
     shot.px = shot.x; shot.py = shot.y; shot.x += shot.vx * dt; shot.y += shot.vy * dt; shot.life -= dt;
+    if(shot.kind==='vortex') for(const e of world.enemies) {
+      const d=distance(e,shot);
+      if(!e.boss && !e.dead && e.warning<=0 && d>e.r+10 && d<150) {
+        const pull=Math.min(140*dt,d-e.r-10);e.x+=(shot.x-e.x)/d*pull;e.y+=(shot.y-e.y)/d*pull;
+      }
+    }
     for (const enemy of world.enemies) {
       if (enemy.dead || enemy.warning > 0 || shot.hit.has(enemy.id)) continue;
       if (segmentDistance(enemy, { x: shot.px, y: shot.py }, shot) < enemy.r + shot.r) {
-        shot.hit.add(enemy.id); world.damageEnemy(enemy, shot.damage, 'shot');
+        shot.hit.add(enemy.id); if(shot.kind==='frost') enemy.chilledUntil=world.time+1.6; world.damageEnemy(enemy, shot.damage, shot.kind || 'shot');
         if (shot.pierce-- <= 0) { shot.life = 0; break; }
       }
     }

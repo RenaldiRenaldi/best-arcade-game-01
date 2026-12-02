@@ -8,7 +8,7 @@ export const COLORS = {
   cyan: '#65edff', pink: '#ff64b4', orange: '#ffa05c', green: '#88ffbc',
   purple: '#b58aff', red: '#ff6a7d', muted: '#8b9bbd', ink: '#0d132b',
 };
-export const FEATURES = '8 ENEMIES · 5 WEAPONS · 12 UPGRADES · 3 TITANS · ×16 CHAINS';
+export const FEATURES = '12 ENEMIES · 7 WEAPONS · 16 UPGRADES · 5 TITANS · BOUNTIES · ×16 CHAINS';
 export const RULE = 'SHOOT ONE SHARD — ITS BLAST CHAINS TO THE NEXT';
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

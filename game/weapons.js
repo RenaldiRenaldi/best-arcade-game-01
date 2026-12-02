@@ -1,4 +1,4 @@
-// Five selectable weapons; every two cleared waves permanently unlocks the next.
+// Seven selectable weapons; every two cleared waves permanently unlocks the next.
 import { angleTo, distance } from './config.js';
 import { playerShot } from './shots.js';
 import { trail } from './particles.js';
@@ -8,6 +8,8 @@ export const WEAPONS = [
   { name: 'RAIL', short: 'RAL', interval: 0.62, color: '#ffd88a', description: 'Piercing beam, heavy damage', unlock: 4 },
   { name: 'ORBIT', short: 'ORB', interval: 0.4, color: '#88ffbc', description: 'Two close-range detonation blades', unlock: 6 },
   { name: 'NOVA LANCE', short: 'LNC', interval: 1.05, color: '#b58aff', description: 'Charged lance, detonates a line', unlock: 8 },
+  { name:'FROST', short:'FRT', interval:.36, color:'#b7edff', description:'Freezing cone, slows for 1.6s', unlock:10 },
+  { name:'VORTEX', short:'VTX', interval:.48, color:'#ffba70', description:'Gravity seeds gather chain targets', unlock:12 },
 ];
 export function fireWeapon(world, dt, firing) {
   const p = world.player, weapon = WEAPONS[p.weapon];
@@ -27,10 +29,12 @@ export function fireWeapon(world, dt, firing) {
   p.fireCooldown = weapon.interval / (1 + world.mods.rapid * 0.25);
   const extra = world.mods.twin;
   const beamDamage = 1 / (1 + extra * 0.22);
-  const count = (p.weapon === 1 ? 3 : 1) + extra;
+  const count = (p.weapon === 1 || p.weapon === 5 ? 3 : 1) + extra;
   for (let i = 0; i < count; i++) {
-    const a = p.aim + (i - (count - 1) / 2) * (p.weapon === 1 ? 0.18 : 0.065);
-    if (p.weapon === 2) playerShot(world, a, { speed: 1450, damage: 4 * beamDamage, pierce: 12, r: 6, color: weapon.color, life: 0.9, beam: true });
+    const a = p.aim + (i - (count - 1) / 2) * (p.weapon === 1 || p.weapon === 5 ? 0.18 : 0.065);
+    if(p.weapon===5) playerShot(world,a,{speed:650,damage:.8,pierce:2,life:.72,r:6,color:weapon.color,kind:'frost'});
+    else if(p.weapon===6) playerShot(world,a,{speed:420,damage:1.1,pierce:4,life:1.5,r:8,color:weapon.color,kind:'vortex'});
+    else if (p.weapon === 2) playerShot(world, a, { speed: 1450, damage: 4 * beamDamage, pierce: 12, r: 6, color: weapon.color, life: 0.9, beam: true });
     else if (p.weapon === 4) playerShot(world, a, { speed: 1150, damage: 4 * beamDamage, pierce: 8, r: 10, color: weapon.color, life: 1.2, beam: true });
     else playerShot(world, a, { color: weapon.color, damage: p.weapon === 3 ? 0.7 : 1 });
   }

@@ -1,11 +1,11 @@
 // Behavioral checks for the risk/reward rules, swept hits and endless progression.
 import assert from 'node:assert/strict';
 import { createWorld, startRun, stepWorld, dash, nova, continueLoop } from '../game/world.js';
-import { spawnEnemy } from '../game/enemies.js';
+import { spawnEnemy, ENEMY_TYPES } from '../game/enemies.js';
 import { playerShot, enemyShot } from '../game/shots.js';
-import { fireWeapon } from '../game/weapons.js';
+import { fireWeapon, WEAPONS } from '../game/weapons.js';
 import { UPGRADES, draftUpgrades, chooseUpgrade } from '../game/upgrades.js';
-import { spawnTitan, updateTitan } from '../game/bosses.js';
+import { spawnTitan, updateTitan, TITANS } from '../game/bosses.js';
 import { randomStream } from '../game/random.js';
 import { floatText, updateParticles } from '../game/particles.js';
 import { stageFor, stageType } from '../game/stages.js';
@@ -94,11 +94,11 @@ check('Swept projectile collision catches a shard crossed in one step', () => {
   playerShot(w, 0, { speed: 18000 }); advance(w, 1);
   assert.equal(w.stats.kills, 1);
 });
-check('All five weapons produce their distinct attacks', () => {
-  for (let weapon = 0; weapon < 5; weapon++) {
+check('All seven weapons produce their distinct attacks', () => {
+  for (let weapon = 0; weapon < 7; weapon++) {
     const w = arena(); w.player.weapon = weapon; w.aim = { x: 1000, y: 475 };
     fireWeapon(w, 1 / 60, true);
-    assert.equal(w.shots.length, weapon === 1 ? 3 : 1);
+    assert.equal(w.shots.length, weapon === 1 || weapon===5 ? 3 : 1);
     if (weapon === 2 || weapon === 4) assert.equal(w.shots[0].pierce, weapon === 2 ? 12 : 8);
     if (weapon === 3) assert.ok(w.particles.some(p => p.color === '#88ffbc'));
   }
@@ -124,8 +124,8 @@ check('Drafts offer three unique upgrades, respect max ranks and continue', () =
   assert.ok(w.draft.every(c => c.recycled)); chooseUpgrade(w, 0);
   assert.deepEqual(w.mods, capped); assert.equal(w.nova, 20);
 });
-check('Titans rotate through wave 5, 10, 15 and 20 with live patterns', () => {
-  for (const [wave, name] of [[5, 'HOLLOW STAR'], [10, 'THE MAW'], [15, 'VOID KING'], [20, 'HOLLOW STAR']]) {
+check('All five Titans rotate through waves 5–25 and repeat at 30 with live patterns', () => {
+  for (const [wave, name] of [[5, 'HOLLOW STAR'], [10, 'THE MAW'], [15, 'VOID KING'], [20, 'CINDER WHEEL'], [25,'ECLIPSE CHOIR'], [30,'HOLLOW STAR']]) {
     const w = arena(); w.wave = wave; spawnTitan(w); w.boss.warning = 0;
     assert.equal(w.boss.name, name); const hp = w.boss.hp;
     for (let i = 0; i < 180; i++) { w.time += 1 / 60; updateTitan(w, 1 / 60); }
@@ -238,5 +238,56 @@ check('Stage composition grows tougher and formations tighten without moving the
   assert.ok(stageFor(1).tightness>stageFor(6).tightness && stageFor(6).tightness>stageFor(11).tightness);
   const w=arena();w.wave=5;draftUpgrades(w);w.draftAge=1;chooseUpgrade(w,0);
   assert.match(w.feel.banner,/STAGE 2/);assert.equal(w.stageClear,null);
+});
+check('Advertised content counts match the actual playable systems',()=>{
+  assert.equal(ENEMY_TYPES.length,12);assert.equal(WEAPONS.length,7);assert.equal(UPGRADES.length,16);assert.equal(TITANS.length,5);
+  for(const wave of [1,6,11,20,25]) {const w=arena();w.wave=wave;w.beginWave();assert.equal(w.spawnQueue.filter(e=>e.bounty).length,1);}
+});
+check('Stalker reveals nearby, Bulwark front armor resists direct fire, Swarmers arrive in sixes',()=>{
+  const w=arena(),s=spawnEnemy(w,8,100,180,{instant:true});advance(w,1);assert.equal(s.visibility,.3);
+  s.x=w.player.x+100;s.y=w.player.y;advance(w,1);assert.equal(s.visibility,1);
+  const b=spawnEnemy(w,9,700,475,{instant:true,speed:0});b.facing=Math.PI;w.damageEnemy(b,1);assert.ok(Math.abs(b.hp-2.8)<1e-8);
+  b.facing=0;w.damageEnemy(b,1);assert.ok(Math.abs(b.hp-1.8)<1e-8);w.damageEnemy(b,3.5,'chain');assert.equal(b.dead,true);
+  const pack=arena();spawnEnemy(pack,10,500,300);assert.equal(pack.enemies.length,6);assert.ok(pack.enemies.every(e=>e.type===10));
+});
+check('Mirror splits on direct kills but not chain kills; its children never split again',()=>{
+  for(const source of ['shot','chain']) {
+    const w=arena(),e=spawnEnemy(w,11,400,300,{instant:true});w.damageEnemy(e,2,source);
+    assert.equal(w.enemies.filter(e=>!e.dead).length,source==='shot'?2:0);
+    for(const child of w.enemies.filter(e=>!e.dead)) {child.warning=0;w.damageEnemy(child,10,'shot');}
+    assert.equal(w.enemies.filter(e=>!e.dead).length,0);
+  }
+});
+check('Frost really slows targets and Vortex pulls nearby shards without moving bosses',()=>{
+  const w=arena();w.player.weapon=5;w.aim={x:1000,y:475};
+  const e=spawnEnemy(w,4,720,475,{instant:true,speed:0});fireWeapon(w,1/60,true);advance(w,8);
+  assert.ok(e.chilledUntil>w.time);assert.ok(e.hp<3);
+  const v=arena(),n=spawnEnemy(v,0,720,520,{instant:true,speed:0});v.wave=5;spawnTitan(v);const bx=v.boss.x;
+  playerShot(v,0,{kind:'vortex',speed:1,damage:0});const before=n.y;advance(v,1);assert.ok(n.y<before);assert.equal(v.boss.x,bx);
+});
+check('Lightning jumps one extra distant target and Greed pays exact fractional kill income',()=>{
+  const w=arena();w.mods.lightning=1;const first=spawnEnemy(w,0,200,300,{instant:true,speed:0});
+  const far=spawnEnemy(w,0,390,300,{instant:true,speed:0});w.damageEnemy(first,1);advance(w,60);assert.equal(far.dead,true);
+  const g=arena();g.mods.greed=1;
+  for(let i=0;i<2;i++) {g.comboTime=0;g.damageEnemy(spawnEnemy(g,0,200+i*500,200,{instant:true,speed:0}),1);}
+  assert.equal(g.coins,3);assert.equal(g.coinFraction,0);
+});
+check('Second Wind revives only once; Overdrive doubles NOVA gain only at one life',()=>{
+  const w=arena();w.mods.wind=1;w.player.lives=1;w.hit('TEST',{});assert.equal(w.player.lives,1);assert.equal(w.windUsed,true);assert.equal(w.mode,'playing');
+  w.player.invulnerable=0;w.hit('FINAL',{});assert.equal(w.mode,'over');
+  const a=arena(),b=arena();b.mods.overdrive=1;b.player.lives=1;
+  for(const x of [a,b]) x.damageEnemy(spawnEnemy(x,0,200,200,{instant:true}),1);
+  assert.ok(Math.abs(b.nova-2*a.nova)<1e-9);
+});
+check('Risk notices never display a stale multiplier, including decay and damage',()=>{
+  const w=arena();for(let i=0;i<12;i++) w.graze({x:200,y:200});
+  assert.equal(w.multiplier,4);assert.equal(w.feel.notices.filter(n=>n.text.startsWith('RISK')).length,1);
+  assert.ok(w.feel.notices.find(n=>n.text==='RISK MULTIPLIER ×4'));
+  w.grazeDecay=0;advance(w,1);assert.equal(w.feel.notices.filter(n=>n.text.startsWith('RISK')).length,0);
+});
+check('Named bounty reward pays once, independently of chain points and wave clear',()=>{
+  const w=arena();const e=spawnEnemy(w,0,200,200,{instant:true,bounty:{name:'ASH CROWN'}});
+  assert.equal(e.hp,2);w.damageEnemy(e,2);assert.equal(w.stats.bounties,1);assert.equal(w.coins,11);assert.equal(w.score,2100);assert.equal(w.bounty.complete,true);assert.ok(!w.feel.notices.some(n=>n.text.startsWith('HUNT /')));
+  w.damageEnemy(e,10);assert.equal(w.score,2100);
 });
 console.log(JSON.stringify({ ok: true, checks: checks.length, passed: checks }, null, 2));
