@@ -154,6 +154,425 @@
           "y": 234.8975778585528
         }
       ],
+      "bossReplay": {
+        "novaPreferred": true,
+        "novaCaptured": false,
+        "variant": 8,
+        "delay": 10,
+        "weapon": 0,
+        "coverage": [
+          24,
+          16,
+          16
+        ],
+        "attempts": [
+          {
+            "preferNova": true,
+            "variant": 0,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 13
+          },
+          {
+            "preferNova": true,
+            "variant": 1,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 13
+          },
+          {
+            "preferNova": true,
+            "variant": 2,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 13
+          },
+          {
+            "preferNova": true,
+            "variant": 3,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 12
+          },
+          {
+            "preferNova": true,
+            "variant": 4,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 12
+          },
+          {
+            "preferNova": true,
+            "variant": 5,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 12
+          },
+          {
+            "preferNova": true,
+            "variant": 6,
+            "mode": "over",
+            "age": 20.30000000000013,
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 7,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 8,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 9,
+            "mode": "over",
+            "age": 20.25000000000013,
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 10,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 11,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 12,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 14
+          },
+          {
+            "preferNova": true,
+            "variant": 13,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 14
+          },
+          {
+            "preferNova": true,
+            "variant": 14,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 14
+          },
+          {
+            "preferNova": true,
+            "variant": 15,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 13
+          },
+          {
+            "preferNova": true,
+            "variant": 16,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 13
+          },
+          {
+            "preferNova": true,
+            "variant": 17,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 13
+          },
+          {
+            "preferNova": true,
+            "variant": 18,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 4
+          },
+          {
+            "preferNova": true,
+            "variant": 19,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 4
+          },
+          {
+            "preferNova": true,
+            "variant": 20,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 4
+          },
+          {
+            "preferNova": true,
+            "variant": 21,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 27
+          },
+          {
+            "preferNova": true,
+            "variant": 22,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 27
+          },
+          {
+            "preferNova": true,
+            "variant": 23,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 13
+          },
+          {
+            "preferNova": true,
+            "variant": 24,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 2
+          },
+          {
+            "preferNova": true,
+            "variant": 25,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 2
+          },
+          {
+            "preferNova": true,
+            "variant": 26,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 2
+          },
+          {
+            "preferNova": true,
+            "variant": 27,
+            "mode": "over",
+            "age": 20.8000000000001,
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 28,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 29,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 3
+          },
+          {
+            "preferNova": true,
+            "variant": 30,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 5
+          },
+          {
+            "preferNova": true,
+            "variant": 31,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 5
+          },
+          {
+            "preferNova": true,
+            "variant": 32,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 6,
+            "maxNovaEnemies": 5
+          },
+          {
+            "preferNova": true,
+            "variant": 33,
+            "mode": "over",
+            "age": 20.850000000000097,
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 5
+          },
+          {
+            "preferNova": true,
+            "variant": 34,
+            "mode": "over",
+            "age": 20.25000000000013,
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 5
+          },
+          {
+            "preferNova": true,
+            "variant": 35,
+            "mode": "victory",
+            "detonated": true,
+            "novaFrames": 8,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 5
+          },
+          {
+            "preferNova": false,
+            "variant": 0,
+            "mode": "over",
+            "age": 20.25000000000013,
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          },
+          {
+            "preferNova": false,
+            "variant": 1,
+            "mode": "victory",
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          },
+          {
+            "preferNova": false,
+            "variant": 2,
+            "mode": "victory",
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          },
+          {
+            "preferNova": false,
+            "variant": 3,
+            "mode": "over",
+            "age": 20.25000000000013,
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          },
+          {
+            "preferNova": false,
+            "variant": 4,
+            "mode": "victory",
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          },
+          {
+            "preferNova": false,
+            "variant": 5,
+            "mode": "victory",
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          },
+          {
+            "preferNova": false,
+            "variant": 6,
+            "mode": "over",
+            "age": 20.25000000000013,
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          },
+          {
+            "preferNova": false,
+            "variant": 7,
+            "mode": "victory",
+            "detonated": false,
+            "novaFrames": 0,
+            "maxNovaBullets": 0,
+            "maxNovaEnemies": 0
+          }
+        ]
+      },
+      "novaRings": [],
       "enemiesAlive": 9,
       "bullets": 48,
       "visibleLinks": 3,
