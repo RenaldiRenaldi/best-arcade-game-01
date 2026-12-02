@@ -1,24 +1,30 @@
-# LUMEN review handoff — screenshot fixes
+# LUMEN review handoff — round 2 fixes
 
-Gameplay and screenshot fix commit: `2f3ecbcbd01758bc794c4e1f365a81477a0c6165`. The subsequent handoff-only commit records these results; `git rev-parse HEAD` identifies that final hand-in commit.
+Verified game/screenshot commit: `116247c28c20a76ef24efdefd3b63fba5ec895ca`. The following handoff-only commit documents it; `git rev-parse HEAD` identifies the final hand-in snapshot on origin/main.
 
-Changed only the reported presentation defects: the chain callout has a fixed opaque backing plate with a reserved floating-text exclusion zone; score awards stagger into free space and are suppressed when crowded; draft, victory and game-over transitions clear combat banners, notices and labels; other UI transitions also clear combat text. Non-playing views never render combat labels or callouts. The risk pill is larger, gold and explicitly labelled RISK. The cover now captures a real chain ×16; its actual risk is still ×1, using the user's permitted prominent-pill fallback rather than fabricating a multiplier.
+The five requested weaknesses were addressed without adding a mechanic. The cover earns risk ×4 from twelve ordinary enemy/bullet near-misses, then fires into a genuine ×16 chain. No gameplay state, score, graze count or multiplier is assigned by the capture controller. tools/risk-controls.mjs produces movement inputs only. shots.json records the real simulation seed, state and successful replay variant (1).
 
-All four screenshots were recaptured from deterministic gameplay in the fixed browser build and inspected at 1280px and 512px. The banners are clean, floating awards are separated, and draft/game-over backgrounds contain no combat-text ghosts. The ordinary core label and environment remain visible.
+HUD labels and numbers have larger fonts and higher contrast: score, wave, lives, weapon, risk, NOVA, chain, draft choices and final statistics. The chain plate moved to the top edge, shrank from 76px to 53px high and expires after 0.95 seconds instead of 1.8 seconds. Floating-text exclusion and transition clearing remain intact. LUMEN's single new visual signature is its fractured amber heart-core, surrounded by eight gold fragments and pulsing with resonance. It dims during boss fights and its caption is hidden on transition screens to avoid ghost text.
+
+NOVA LANCE cooldown increased from 0.85s to 1.05s, damage decreased from 6 to 4 and piercing is finite. Twin Shot's beam damage scales sublinearly, preserving extra coverage without multiplying boss damage unchecked. Rail retains a faster, narrower piercing role. No weapons or upgrades were added.
+
+All four direct browser screenshots were recaptured from the fixed build and inspected at 1280px and 512px. Each is 1280×720 and under 256 KiB. HUD labels are legible at 512px; the small flavor copy remains secondary. Chain banners are clean, their plates leave the center open, and draft/game-over backgrounds contain no combat-text ghosts.
 
 | Screenshot | Score | Wave | Callout chain | Risk | Lives | Weapon |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| screenshots/01-chain.jpg | 453,820 | 6 | ×16 | ×1 | 4/4 | PULSE |
+| screenshots/01-chain.jpg | 537,450 | 6 | ×16 | ×4 | 4/4 | PULSE |
 | screenshots/02-titan.jpg | 324,655 | 5 | ×7 | ×1 | 4/4 | RAIL |
-| screenshots/03-draft.jpg | 553,550 | 6 cleared | cleared (0) | ×1 | 4/4 | ORBIT |
-| screenshots/04-signal-lost.jpg | 740,460 | 8 | cleared (0) | ×1 | 0/4 | RAIL |
+| screenshots/03-draft.jpg | 847,950 | 6 cleared | cleared (0) | ×4 | 4/4 | ORBIT |
+| screenshots/04-signal-lost.jpg | 1,210,570 | 8 | cleared (0) | ×1 | 0/4 | RAIL |
 
-The Titan is HOLLOW STAR at 56/105 HP. The loss names DARTER, seven cleared waves, 318 kills, best chain ×16, best risk ×2 and one Titan. shots.json records the actual replay states. JPEGs are 1280×720, all under 256 KiB.
+The Titan is HOLLOW STAR at approximately 67/105 HP. The loss names DARTER: seven cleared waves, 318 kills, best chain ×16, best risk ×4, one Titan. Cover and draft risk/score come directly from the replay; death correctly resets current risk to ×1.
 
-Verification: all 11 simulation tests pass, with added assertions for transition clearing and crowded award spacing. Browser integration wins wave 10, continues through the third Titan at wave 15, loses, restarts, pauses/resumes and tests real keyboard/mouse controls and field-guide tabs. No browser errors or external requests. Two fresh absolute-path runs from /tmp exit zero and produce byte-identical output; an actual cmp confirms each dossier matches fresh buildDossier bytes. Dossier: 636,927 bytes; text: 95,593 bytes; game source: 94,584 bytes. No dossier post-processing.
+Verification: all eleven behavioral simulation tests pass, including risk, actual projectile collisions, all weapons, Titan rotation and transition clearing. Browser integration wins wave 10, continues through Titan three at wave 15, loses and restarts; real keyboard/mouse controls, pause/resume and field-guide tabs pass. No JavaScript errors or external requests. Two absolute-path runs from /tmp exit zero and produce byte-identical output, with actual cmp against fresh buildDossier bytes. Dossier: 716,967 bytes; text: 96,866 bytes; game source: 95,857 bytes. No dossier post-processing.
 
-Official kit check with the refreshed transcript bundle: ok:true, 14 passed, zero failures. No local competitive grading exists for this kit. Transcript bundle: ../lumen-transcripts.tar.gz. The resumed turns are appended to the original rollout, so both original and resumed authoring are in the same complete recording: /home/hatch/.codex/sessions/2026/12/01/rollout-2026-12-01T20-14-02-01a2333e-2c03-70d0-ba09-6847eadb6552.jsonl. Bundled explicitly with --no-discover; no second rollout exists and no recording was reconstructed or edited.
+The matched balance log is weapon-balance.json, generated by tools/weapon-balance.mjs. Every weapon cleared all twelve trials (waves 9–12, three seeds, Twin rank 3 / Rapid rank 2 / Radius rank 1 / Shield rank 1, identical movement/aim, no NOVA). Mean clear times: PULSE 13.26s; SPREAD 15.22s; RAIL 13.75s; ORBIT 16.69s; NOVA LANCE 15.21s. Slowest/fastest ratio is 1.26, below the benchmark's 1.35 limit. These controlled automated trials show no weapon winning by a landslide, but do not prove balance for every build or human playstyle; all trials lost zero lives, so this is not a difficulty validation.
 
-Honest weaknesses: cover risk still ×1; fine secondary text is small in a contact sheet; the fixed banner masks some center-arena action briefly; familiar neon-arena visual language; balance has automated tests and short control checks rather than extended human play. NOVA LANCE plus Twin Shot can dominate. OPINI: approximately 45% top-50 chance, highly uncertain and not a measured judge rate. Cleaner presentation improves confidence modestly.
+Official kit check with the refreshed complete transcript bundle: ok:true, fourteen passed, zero failures. No local competitive grading exists for this kit. The final bundle is ../lumen-transcripts.tar.gz. Original and all resumed authoring turns are appended to the same complete rollout: /home/hatch/.codex/sessions/2026/12/01/rollout-2026-12-01T20-14-02-01a2333e-2c03-70d0-ba09-6847eadb6552.jsonl. Bundled explicitly with --no-discover. There is no separate resumed rollout to add; the original recording was neither reconstructed nor edited.
 
-Push the final committed tree to origin/main for parent review. Do not submit or seal: the parent makes that decision.
+OPINI: approximately 65% top-50 chance, highly uncertain, still BELOW the requested 80% gate. The visible risk payout and stronger core identity improve the entry substantially, but the underlying neon-arena language remains familiar, flavor text is still small in thumbnails, and balance/human onboarding evidence is limited. There is no competitive judge result to justify 80% confidence. The parent should review independently.
+
+The final tree is committed and pushed for parent review. Do not submit or seal as part of this handoff.
