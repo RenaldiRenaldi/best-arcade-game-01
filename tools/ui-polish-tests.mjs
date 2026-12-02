@@ -14,7 +14,7 @@ try {
     window.lumen.manual=true;window.lumen.reset(1729);
     const w=window.lumen.world,ctx=document.querySelector('canvas').getContext('2d'),original=ctx.fillText;
     let calls=[];
-    ctx.fillText=function(value,x,y,...args){const m=this.measureText(value);calls.push({text:String(value),left:x-m.actualBoundingBoxLeft,right:x+m.actualBoundingBoxRight,top:y-m.actualBoundingBoxAscent,bottom:y+m.actualBoundingBoxDescent});return original.call(this,value,x,y,...args);};
+    ctx.fillText=function(value,x,y,...args){const m=this.measureText(value);calls.push({text:String(value),fontSize:Number(this.font.match(/([0-9.]+)px/)[1]),left:x-m.actualBoundingBoxLeft,right:x+m.actualBoundingBoxRight,top:y-m.actualBoundingBoxAscent,bottom:y+m.actualBoundingBoxDescent});return original.call(this,value,x,y,...args);};
     const result=[];
     const draftBounds=[],shopBounds=[];
     try {
@@ -26,7 +26,7 @@ try {
         const life=calls.find(c=>c.text===w.player.lives+'/'+LIFE_CAP);
         const shop=calls.find(c=>c.text==='+1 heart / cap '+LIFE_CAP);
         const blessing=calls.find(c=>c.text==='HEAL 1 / HEART CAP '+LIFE_CAP);
-        result.push({mode,cap:w.player.maxLives,life:life?.text,footer,shop:shop?.text,blessing:blessing?.text,placeholder:calls.some(c=>c.text.includes('ENTER TITLE'))});
+        result.push({mode,cap:w.player.maxLives,life:life?.text,footer,shop:shop?.text,blessing:blessing?.text,smallCopy:['playing','draft','over'].includes(mode)?calls.filter(c=>c.fontSize<18):[],placeholder:calls.some(c=>c.text.includes('ENTER TITLE'))});
       }
           w.mode='draft';
       const pool=[...UPGRADES,...UPGRADES.map(u=>({...u,recycled:true,description:'Max rank. Restore 20 NOVA charge.'}))];
@@ -49,14 +49,14 @@ try {
     return {screens:result,draftBounds,shopBounds};
   });
   for(const s of rendered.screens) {
-    assert.equal(s.cap,4);assert.equal(s.life,s.mode==='over'?'0/4':'3/4');assert.equal(s.placeholder,false);
+    assert.equal(s.cap,4);assert.equal(s.life,s.mode==='over'?'0/4':'3/4');assert.equal(s.placeholder,false);assert.deepEqual(s.smallCopy,[]);
     assert.ok(s.footer && s.footer.left>=8 && s.footer.right<=1272 && s.footer.bottom<=709.1,JSON.stringify(s));
     if(s.mode==='draft') {assert.equal(s.shop,'+1 heart / cap 4');assert.equal(s.blessing,'HEAL 1 / HEART CAP 4');}
   }
   for(const c of rendered.draftBounds) assert.ok(c.left>=c.cardLeft+8 && c.right<=c.cardRight-8 && c.bottom<=420,JSON.stringify(c));
   for(const c of rendered.shopBounds) {
     assert.ok(c.left>=c.cardLeft+8 && c.right<=c.cardRight-8 && c.bottom<=592,JSON.stringify(c));
-    if(c.text==='NEED COINS') assert.ok(c.right<=c.cardLeft+118,JSON.stringify(c));
+    if(c.text==='NEED COINS') assert.ok(c.right<=c.cardLeft+125,JSON.stringify(c));
   }
   const clicks=[];
   for(const index of [0,1,2]) {
