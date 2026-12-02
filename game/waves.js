@@ -6,16 +6,19 @@ import { announce, clearCombatText } from './feel.js';
 import { draftUpgrades } from './upgrades.js';
 import { unlockWeapon } from './weapons.js';
 import { applyShop } from './shop.js';
+import { stageFor, stageType } from './stages.js';
 export const WAVE_NAMES = ['FIRST LIGHT', 'THREAD THE DARK', 'ORBITAL DECAY', 'THE SPIRAL TIGHTENS', 'A HOLLOW SUN', 'CHAIN REACTION', 'CROSS THE SILENCE', 'THE MIRROR SWARM', 'EDGE OF INFINITY', 'THE HUNGRY VOID'];
 export function beginWave(world) {
   clearCombatText(world);
+  world.stageClear = null;
   world.waveTime = 0; world.waveClearTime = 0; world.spawnQueue = []; world.hostile = [];
   world.combo = 0; world.chainHits = 0; world.comboTime = 0;
   world.player.invulnerable = Math.max(world.player.invulnerable, 1.3);
   world.player.shield = Math.max(world.player.shield, world.mods.shield > 0 ? 1 : 0);
   applyShop(world);
   const recipe = (world.wave - 1) % 10, loop = Math.floor((world.wave - 1) / 10);
-  const total = (world.wave === 1 ? 14 : 20 + recipe * 3) + loop * 4;
+  const stage = stageFor(world.wave);
+  const total = Math.ceil(((world.wave === 1 ? 14 : 20 + recipe * 3) + loop * 4) * stage.count);
   const maxType = world.wave === 1 ? 0 : Math.min(7, world.wave === 2 ? 3 : world.wave === 3 ? 5 : world.wave === 4 ? 6 : 7);
   for (let i = 0; i < total; i++) {
     const group = Math.floor(i / 7), within = i % 7;
@@ -34,11 +37,19 @@ export function beginWave(world) {
     if (world.wave === 1 && i < 7) {
       const a = i / 7 * TAU; x = 850 + Math.cos(a) * 64; y = 350 + Math.sin(a) * 54;
     }
-    let type = world.rng.int(0, maxType);
+    if (stage.number > 1) {
+      const anchor = group * 1.7;
+      const cx = 640 + Math.cos(anchor) * 490, cy = 377 + Math.sin(anchor) * 190;
+      const angle = within / 7 * TAU;
+      x = cx + Math.cos(angle) * 100 * stage.tightness;
+      y = cy + Math.sin(angle) * 80 * stage.tightness;
+    }
+    let type = world.wave === 1 ? world.rng.int(0, maxType) : stageType(world.rng, stage, maxType);
     if (world.wave === 2 && i % 3 === 0) type = 2;
     world.spawnQueue.push({ at: 0.7 + group * (world.wave === 1 ? 3.3 : 2.8), type, x: clamp(x, 75, 1205), y: clamp(y, 153, 600) });
   }
-  if (world.wave % 5 === 0) { world.spawnQueue = world.spawnQueue.slice(0, 12); spawnTitan(world); }
+  if (world.wave % 5 === 0) { world.spawnQueue = world.spawnQueue.slice(0, Math.ceil(12 * stage.count)); spawnTitan(world); }
+  else if ((world.wave-1)%5 === 0) announce(world, 'STAGE '+stage.number+' — '+stage.name, stage.flavor, 2.5);
   else announce(world, 'WAVE ' + String(world.wave).padStart(2, '0'), WAVE_NAMES[recipe], 2.5);
   world.audio.effect('wave');
 }
@@ -52,7 +63,11 @@ export function updateWaves(world, dt) {
     if (world.waveClearTime > 1.15) {
       world.stats.waves = world.wave; world.stats.waveTimes.push(world.waveTime);
       world.score += 1000 * world.wave; world.lastUnlock = unlockWeapon(world);
-      world.coins += 10; world.stats.coinsEarned += 10;
+      const stage = stageFor(world.wave), stageEnd = world.wave % 5 === 0;
+      const coins = 5 + (stageEnd ? 20 : 0);
+      world.coins += coins; world.stats.coinsEarned += coins;
+      world.stageClear = stageEnd ? { number:stage.number, name:stage.name, score:5000*stage.number, coins:20 } : null;
+      if (world.stageClear) world.score += world.stageClear.score;
       world.hostile = []; world.player.invulnerable = 2;
       if (world.wave === 10 && !world.loopWon) {
         clearCombatText(world); world.loopWon = true; world.mode = 'victory'; world.audio.effect('victory'); world.saveBest();

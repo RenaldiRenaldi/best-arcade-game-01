@@ -42,6 +42,6 @@ export function chooseUpgrade(world, index) {
   world.history.push({ wave: world.wave, upgrade: upgrade.name + (upgrade.recycled ? ' / RECYCLED' : '') });
   world.mode = 'playing'; world.wave++;
   world.beginWave();
-  announce(world, 'WAVE ' + String(world.wave).padStart(2, '0'), upgrade.name + ' INSTALLED', 1.9);
+  if ((world.wave - 1) % 5 !== 0) announce(world, 'WAVE ' + String(world.wave).padStart(2, '0'), upgrade.name + ' INSTALLED', 1.9);
   return true;
 }

@@ -5,6 +5,8 @@ import { TITANS } from './bosses.js';
 import { WEAPONS } from './weapons.js';
 import { UPGRADES } from './upgrades.js';
 import { SHOP, SHOP_LAYOUT, shopStatus } from './shop.js';
+import { stageFor } from './stages.js';
+import { drawScenery } from './scenery.js';
 
 const stars = Array.from({ length: 145 }, (_, i) => ({
   x: (i * 739 + (i % 11) * 91) % WIDTH,
@@ -42,8 +44,9 @@ function polygon(ctx, x, y, radius, sides, angle, color, fill = false, line = 2)
   ctx.stroke(); ctx.shadowBlur = 0;
 }
 function background(ctx, world) {
+  const stage = stageFor(world.wave);
   const gradient = ctx.createRadialGradient(CORE.x, CORE.y, 40, CORE.x, CORE.y, 850);
-  gradient.addColorStop(0, '#241a29'); gradient.addColorStop(0.46, '#111026'); gradient.addColorStop(1, '#050719');
+  gradient.addColorStop(0, stage.center); gradient.addColorStop(0.46, stage.middle); gradient.addColorStop(1, stage.edge);
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.save();
   for (let lane = 0; lane < 4; lane++) {
@@ -57,7 +60,7 @@ function background(ctx, world) {
   for (const star of stars) glowDot(ctx, star.x, star.y, star.r, star.r > 1.3 ? '#8f9bc9' : '#55658f', star.a * (0.82 + Math.sin(world.time * 1.2 + star.phase) * 0.18));
   // Broken constellation arcs give the playfield its own identity without a grid.
   ctx.save(); ctx.globalAlpha = 0.14; ctx.setLineDash([3, 12]); ctx.lineWidth = 1;
-  ctx.strokeStyle = '#6575b0'; ctx.beginPath();
+  ctx.strokeStyle = stage.rim; ctx.beginPath();
   ctx.ellipse(CORE.x, CORE.y, 462, 203, -0.12, 0.15, 2.45); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(CORE.x, CORE.y, 510, 226, 0.17, 3.16, 5.58); ctx.stroke(); ctx.restore();
   rounded(ctx, ARENA.left - 13, ARENA.top - 9, ARENA.right - ARENA.left + 26, ARENA.bottom - ARENA.top + 18, 24, null, 'rgba(119,141,204,.29)', 1.4);
@@ -69,8 +72,9 @@ function background(ctx, world) {
   ctx.save();
   ctx.beginPath(); ctx.rect(ARENA.left, ARENA.top, ARENA.right-ARENA.left, ARENA.bottom-ARENA.top); ctx.clip();
   const warmth = ctx.createRadialGradient(CORE.x, CORE.y, 35, CORE.x, CORE.y, 410);
-  warmth.addColorStop(0, '#ffb54430'); warmth.addColorStop(0.42, '#d67a2918'); warmth.addColorStop(1, '#ffb54400');
+  warmth.addColorStop(0, stage.glow); warmth.addColorStop(0.42, '#d67a2918'); warmth.addColorStop(1, '#ffb54400');
   ctx.fillStyle = warmth; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right-ARENA.left, ARENA.bottom-ARENA.top); ctx.restore();
+  drawScenery(ctx, world, stage);
   drawCore(ctx, world);
 }
 function drawCore(ctx, world) {
@@ -97,7 +101,7 @@ function drawCore(ctx, world) {
   ctx.beginPath(); ctx.moveTo(-34, 5); ctx.lineTo(0, 0); ctx.lineTo(34, 5); ctx.moveTo(0, 0); ctx.lineTo(0, 39);
   ctx.moveTo(-21, -32); ctx.lineTo(0, 0); ctx.lineTo(21, -32); ctx.stroke();
   ctx.restore();
-  if (world.mode === 'playing' && !world.boss) text(ctx, 'LAST STAR', CORE.x, CORE.y + 124, 21, '#ffe1a0', { align: 'center', weight: 800 });
+  if (world.mode === 'playing' && !world.boss && world.comboTime <= 0 && !(Math.abs(world.player.x-CORE.x)<140 && Math.abs(world.player.y-(CORE.y+124))<40)) text(ctx, 'LAST STAR', CORE.x, CORE.y + 124, 21, '#ffe1a0', { align: 'center', weight: 800 });
 }
 function drawShots(ctx, world) {
   for (const shot of world.hostile) {
@@ -328,6 +332,10 @@ function drawEffects(ctx, world) {
 }
 function drawCombatLabels(ctx, world) {
   if (world.mode === 'playing') for (const label of world.labels) {
+    if (world.feel.notices.some((item,index) => {
+      const width=clamp(item.text.length*9+28,170,360), y=170+index*37;
+      return label.x+label.width/2>45 && label.x-label.width/2<80+width && label.y+label.size>y-14 && label.y-label.size<y+43;
+    })) continue;
     if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 980 && label.y + label.size > 140 && label.y - label.size < 310) continue;
     text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), stroke: '#080b1b', strokeWidth: 6, shadow: label.color, blur: 3 });
   }
@@ -348,6 +356,10 @@ function drawHud(ctx, world) {
   text(ctx, 'CHAIN THE VOID', 51, 55, 15, '#d8e3f4', { weight: 700 });
   text(ctx, 'WAVE', 51, 90, 18, '#dae4f5', { weight: 700 });
   text(ctx, String(world.wave).padStart(2, '0'), 119, 90, 32, '#f6f3e9', { weight: 800 });
+  const stage = stageFor(world.wave);
+  text(ctx, 'STAGE ' + stage.number, 224, 32, 24, '#ffe2a0', { weight:800 });
+  text(ctx, stage.name, 224, 65, 22, '#fff0ca', { weight:800 });
+  text(ctx, 'WAVES ' + ((stage.number-1)*5+1) + '–' + stage.number*5, 224, 92, 17, '#cbbca4', { weight:700 });
   const displayScore = formatScore(world.score);
   text(ctx, 'SCORE', 570, 15, 17, '#dae4f5', { align: 'center', weight: 700 });
   text(ctx, displayScore, 629, 51, 38, '#fff0ca', { align: 'right', weight: 800, shadow: '#ffd88a', blur: 12 });
@@ -474,15 +486,16 @@ function drawNotices(ctx, world) {
   });
 }
 function drawMiniChallenge(ctx, world) {
-  if (world.wave < 4 || world.mode !== 'playing' || world.boss || world.comboTime > 0) return;
+  if (world.wave < 4 || world.mode !== 'playing' || world.boss || world.comboTime > 0 || world.feel.bannerTime > 0) return;
   const next = world.stats.maxChain >= 10 ? 'NEXT  /  ×16 CHAIN' : 'CONTRACT  /  CHAIN ×10';
   text(ctx, next, 640, 190, 16, world.stats.maxChain >= 10 ? '#ffd88a' : '#b1bdd5', { align: 'center', weight: 700 });
 }
 function drawDraft(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.78)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
-  text(ctx, 'WAVE ' + String(world.wave).padStart(2, '0') + ' CLEARED', 640, 148, 16, '#ffd88a', { align: 'center', weight: 800 });
-  text(ctx, 'SHAPE YOUR CHAIN', 640, 181, 32, '#fff0ca', { align: 'center', weight: 800, shadow: '#ffd88a', blur: 18 });
-  text(ctx, '1 / 2 / 3 PICK UPGRADE AND CONTINUE', 640, 214, 17, '#a8b5ce', { align: 'center', weight: 700 });
+  const stage = stageFor(world.wave);
+  text(ctx, 'STAGE '+stage.number+' / '+stage.name+' / WAVE ' + String(world.wave).padStart(2, '0') + ' CLEARED', 640, 148, 19, '#ffd88a', { align: 'center', weight: 800 });
+  text(ctx, world.stageClear ? 'STAGE CLEAR' : 'SHAPE YOUR CHAIN', 640, 181, 32, '#fff0ca', { align: 'center', weight: 800, shadow: '#ffd88a', blur: 18 });
+  text(ctx, world.stageClear ? '+'+formatScore(world.stageClear.score)+' SCORE / +20 COINS / 1–3 CONTINUE' : '1 / 2 / 3 PICK UPGRADE AND CONTINUE', 640, 214, 17, '#a8b5ce', { align: 'center', weight: 700 });
   const cardWidth = 270, cardHeight = 190, gap = 22, startX = 213, topY = 234;
   world.draft.forEach((upgrade, index) => {
     const x = startX + index * (cardWidth + gap), highlighted = world.draftAge > 0.25;
@@ -569,15 +582,15 @@ function drawGameOver(ctx, world) {
 }
 function drawVictory(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.8)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
-  text(ctx, 'TEN WAVES / ONE LIGHT', 640, 218, 38, '#fff0ca', { align: 'center', weight: 900, shadow: '#ffd88a', blur: 24 });
-  text(ctx, 'FIRST LOOP COMPLETE. THE VOID STILL BREATHES.', 640, 262, 14, '#aebdd5', { align: 'center', weight: 700 });
+  text(ctx, 'STAGE 2 CLEAR / GOLDEN DEEP', 640, 218, 38, '#fff0ca', { align: 'center', weight: 900, shadow: '#ffd88a', blur: 24 });
+  text(ctx, '+10,000 SCORE / +20 COINS / THE PALE THRONE AWAITS', 640, 262, 14, '#aebdd5', { align: 'center', weight: 700 });
   rounded(ctx, 452, 294, 376, 92, 17, 'rgba(255,216,138,.09)', 'rgba(255,216,138,.47)');
   text(ctx, 'RUN SCORE', 640, 319, 10, '#c7b891', { align: 'center', weight: 800 });
   text(ctx, formatScore(world.score), 640, 357, 34, '#fff0ca', { align: 'center', weight: 900 });
   const rows = ['MAX CHAIN ×' + world.stats.maxChain, 'VOID TITANS ' + world.stats.titans + ' / 3', 'BEST RISK ×' + world.stats.bestMultiplier];
   rows.forEach((line, index) => text(ctx, line, 640, 427 + index * 24, 13, index === 0 ? '#ffd88a' : '#d4c7aa', { align: 'center', weight: 800 }));
   rounded(ctx, 456, 529, 368, 48, 13, 'rgba(255,216,138,.1)', 'rgba(255,216,138,.7)');
-  text(ctx, 'PRESS ENTER TO CONTINUE / LOOP 2', 640, 553, 13, '#ecfcff', { align: 'center', weight: 800 });
+  text(ctx, 'PRESS ENTER / ENTER STAGE 3', 640, 553, 13, '#ecfcff', { align: 'center', weight: 800 });
   text(ctx, 'FASTER ENEMIES / HARDER TITANS / BIGGER CHAINS', 640, 601, 11, '#a7b5ce', { align: 'center', weight: 700 });
 }
 function wrappedText(ctx, value, x, y, width, size = 12, color = '#b5c2d8', lineHeight = 20) {

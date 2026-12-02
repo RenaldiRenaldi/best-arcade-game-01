@@ -8,6 +8,7 @@ import { UPGRADES, draftUpgrades, chooseUpgrade } from '../game/upgrades.js';
 import { spawnTitan, updateTitan } from '../game/bosses.js';
 import { randomStream } from '../game/random.js';
 import { floatText, updateParticles } from '../game/particles.js';
+import { stageFor, stageType } from '../game/stages.js';
 import { SHOP, buyItem, applyShop, shopStatus } from '../game/shop.js';
 const sound = { effect() {}, unlock() {} };
 function arena(seed = 1729) {
@@ -145,29 +146,29 @@ check('Coins use capped chain depth; pickups pay two separately from score', () 
   const score = w.score; advance(w, 1);
   assert.equal(w.coins, 46); assert.equal(w.score, score + 25);
 });
-check('A cleared wave pays ten coins once, including time spent in its draft', () => {
+check('A cleared wave pays five coins once, including time spent in its draft', () => {
   const w = arena(); w.spawnQueue = []; w.waveClearTime = 0; advance(w, 80);
-  assert.equal(w.mode, 'draft'); assert.equal(w.coins, 10);
-  advance(w, 120); assert.equal(w.coins, 10); assert.equal(w.stats.coinsEarned, 10);
+  assert.equal(w.mode, 'draft'); assert.equal(w.coins, 5);
+  advance(w, 120); assert.equal(w.coins, 5); assert.equal(w.stats.coinsEarned, 5);
 });
 check('Shop rejects insufficient funds and duplicates; spending preserves score', () => {
   const w = arena(); draftUpgrades(w); w.draftAge = 1; w.coins = 9; w.score = 1234;
   assert.equal(buyItem(w, 0), false); assert.equal(w.coins, 9);
-  w.coins = 10; assert.equal(buyItem(w, 0), true); assert.equal(w.coins, 0);
+  w.coins = 15; assert.equal(buyItem(w, 0), true); assert.equal(w.coins, 0);
   w.coins = 100; assert.equal(buyItem(w, 0), false); assert.equal(w.coins, 100);
-  assert.equal(w.score, 1234); assert.equal(w.stats.coinsSpent, 10);
+  assert.equal(w.score, 1234); assert.equal(w.stats.coinsSpent, 15);
   assert.equal(buyItem(w, -1), false); assert.equal(buyItem(w, 10), false);
-  assert.deepEqual(SHOP.map(item => item.price), [10, 10, 30, 50, 100]);
+  assert.deepEqual(SHOP.map(item => item.price), [15, 15, 40, 75, 150]);
 });
 check('Extra life applies now, is bought only once and is blocked at four hearts', () => {
   const w = arena(); draftUpgrades(w); w.draftAge = 1; w.coins = 300;
   assert.equal(buyItem(w, 4), true); assert.equal(w.player.lives, 4); assert.equal(w.player.maxLives, 4);
-  assert.equal(w.coins, 200); assert.equal(shopStatus(w, 4), 'MAX LIFE');
-  assert.equal(buyItem(w, 4), false); assert.equal(w.coins, 200);
+  assert.equal(w.coins, 150); assert.equal(shopStatus(w, 4), 'MAX LIFE');
+  assert.equal(buyItem(w, 4), false); assert.equal(w.coins, 150);
   w.player.lives = 3; assert.equal(buyItem(w, 4), false);
 });
 check('Purchased shield survives wave boundaries until one hit consumes it', () => {
-  const w = arena(); draftUpgrades(w); w.draftAge = 1; w.coins = 10; buyItem(w, 1);
+  const w = arena(); draftUpgrades(w); w.draftAge = 1; w.coins = 15; buyItem(w, 1);
   assert.equal(w.player.shield, 0); chooseUpgrade(w, w.draft.findIndex(card => card.id !== 'shield'));
   assert.equal(w.player.shield, 1); w.beginWave(); assert.equal(w.player.shield, 1);
   w.player.invulnerable = 0; const lives = w.player.lives; w.hit('TEST', {});
@@ -199,5 +200,43 @@ check('Shop magnet attracts distant pickups and expires at the next wave', () =>
   a.shop.pending = ['magnet']; applyShop(a); advance(a, 60); advance(b, 60);
   assert.ok(a.pickups[0].x > b.pickups[0].x + 100);
   a.wave++; a.beginWave(); assert.equal(a.shop.magnetWave, 0);
+});
+check('Stage boundaries, banners and baseline enemy attributes stay authoritative', () => {
+  for (const [wave,number,name,count,speed] of [[1,1,'EMBER WAKE',1,1],[6,2,'GOLDEN DEEP',1.25,1.1],[11,3,'PALE THRONE',1.5,1.2]]) {
+    const stage=stageFor(wave); assert.equal(stage.number,number); assert.equal(stage.name,name);
+    assert.equal(stage.count,count); assert.equal(stage.speed,speed);
+    const w=arena(); w.wave=wave; w.beginWave();
+    assert.match(w.feel.banner,new RegExp('STAGE '+number));
+    const e=spawnEnemy(w,0,100,200,{instant:true}); assert.equal(e.hp,1); assert.equal(e.r,18); assert.equal(e.stageSpeed,speed);
+    assert.equal(w.spawnQueue.length,Math.ceil(((wave===1?14:20+((wave-1)%10)*3)+Math.floor((wave-1)/10)*4)*count));
+  }
+});
+check('Stage clear awards a single explicit score bonus and twenty extra coins', () => {
+  for(const wave of [5,10,15,20]) {
+    const w=arena(); w.wave=wave; w.spawnQueue=[]; w.waveClearTime=0; advance(w,80);
+    const stage=stageFor(wave); assert.equal(w.coins,25); assert.equal(w.stats.coinsEarned,25);
+    assert.equal(w.score,1000*wave+5000*stage.number); assert.equal(w.stageClear.name,stage.name);
+    advance(w,120); assert.equal(w.coins,25);
+  }
+});
+check('Endless stages compound count and speed and cycle ambient palettes', () => {
+  for(let number=4;number<=9;number++) {
+    const stage=stageFor((number-1)*5+1), prior=stageFor((number-2)*5+1);
+    assert.equal(stage.name,'ENDLESS'); assert.ok(Math.abs(stage.count/prior.count-1.1)<1e-10);
+    assert.ok(Math.abs(stage.speed/prior.speed-1.05)<1e-10);
+    assert.equal(stage.center,stageFor((number-4)*5+1).center);
+  }
+});
+check('Stage composition grows tougher and formations tighten without moving the opening', () => {
+  const means=[];
+  for(const wave of [5,6,11]) {
+    const stage=stageFor(wave), rng=randomStream(1729); let total=0;
+    for(let i=0;i<10000;i++) total+=stageType(rng,stage,7);
+    means.push(total/10000);
+  }
+  assert.ok(means[0]<means[1] && means[1]<means[2]);
+  assert.ok(stageFor(1).tightness>stageFor(6).tightness && stageFor(6).tightness>stageFor(11).tightness);
+  const w=arena();w.wave=5;draftUpgrades(w);w.draftAge=1;chooseUpgrade(w,0);
+  assert.match(w.feel.banner,/STAGE 2/);assert.equal(w.stageClear,null);
 });
 console.log(JSON.stringify({ ok: true, checks: checks.length, passed: checks }, null, 2));

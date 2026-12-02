@@ -8,7 +8,7 @@
 
 You are LUMEN, a cyan spark defending the LAST STAR, a fractured amber heart that lights the indigo arena. Let the void gather, ignite one shard, and follow the detonation through the swarm. Fly close to danger to build a risk multiplier; spend your charged NOVA for safety at half score.
 
-**8 enemy types · 5 weapons · 12 upgrades · 3 bosses · 10 waves per loop · combo to ×16 · risk to ×8 · 3 starting lives.**
+**8 enemy types · 5 weapons · 12 upgrades · 3 bosses · 5 waves per stage · combo to ×16 · risk to ×8 · 3 starting lives.**
 
 ![Wave 6: a real chain ×16 with earned risk ×4](screenshots/01-chain.jpg)
 
@@ -45,19 +45,19 @@ Eight enemies have separate shapes, colors and tells: DRIFTER pursues; DARTER te
 
 Clear waves 2/4/6/8 to unlock SPREAD / RAIL / ORBIT / NOVA LANCE alongside the starting PULSE. Choose one of three seeded upgrades after each wave. Stack fire rate, projectiles, chain reach, dash capacity, graze gain, shields or other combinations. A shield renews every wave. Stardust adds score, NOVA charge and two coins.
 
-HOLLOW STAR arrives at wave 5, THE MAW at wave 10, and VOID KING at wave 15. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: stronger, faster enemies and more spawns. Start with three lives; Core Blessing or an EXTRA LIFE purchase can expand capacity to four. Every death reports its cause.
+HOLLOW STAR arrives at wave 5, THE MAW at wave 10, and VOID KING at wave 15. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: more numerous and faster ordinary enemies in increasingly tight formations. Start with three lives; Core Blessing or an EXTRA LIFE purchase can expand capacity to four. Every death reports its cause.
 
 ## Coin shop
 
-Coins are separate from score. Every kill earns 1 + floor(chain depth / 4) coins (depth capped at 16), every wave clear earns 10, and collected gold diamonds earn 2. Spend coins in the draft before choosing your upgrade; one of each item per draft. Grey tiles cannot be bought.
+Coins are separate from score. Every kill earns 1 + floor(chain depth / 4) coins (depth capped at 16), every wave clear earns 5, every stage clear adds 20, and collected gold diamonds earn 2. Spend coins in the draft before choosing your upgrade; one of each item per draft. Grey tiles cannot be bought.
 
 | Key | Item | Coins | Effect |
 | --- | --- | ---: | --- |
-| 4 | BOMB | 10 | Primes next wave; detonates all active enemies on the first live arrivals and clears hostile shots. |
-| 5 | SHIELD | 10 | Absorbs the next hit; unused protection persists until hit. |
-| 6 | SLOW-TIME | 30 | Halves enemy and hostile bullet speed for the first five seconds of the next wave. |
-| 7 | MAGNET | 50 | Attracts gold across the arena for the whole next wave. |
-| 8 | EXTRA LIFE | 100 | Adds a life immediately, to a maximum of four. |
+| 4 | BOMB | 15 | Primes next wave; detonates all active enemies on the first live arrivals and clears hostile shots. |
+| 5 | SHIELD | 15 | Absorbs the next hit; unused protection persists until hit. |
+| 6 | SLOW-TIME | 40 | Halves enemy and hostile bullet speed for the first five seconds of the next wave. |
+| 7 | MAGNET | 75 | Attracts gold across the arena for the whole next wave. |
+| 8 | EXTRA LIFE | 150 | Adds a life immediately, to a maximum of four. |
 
 Queued gear activates when the next wave begins. Picking an upgrade immediately continues, so buy any desired gear first. Coins and purchases reset on restart.
 
@@ -75,3 +75,9 @@ The game is split by job: `world.js` owns simulation; `enemies.js`, `bosses.js`,
 `tools/playtest.mjs` drives Chrome through ordinary inputs and the public fixed-step replay interface, with no staged scores or inserted decorations. It checks restart and pause, wins the first loop, continues through the third Titan, then captures gameplay, a boss, an upgrade draft, and a genuine loss. It needs Playwright and Chrome installed for development only; optional `PLAYWRIGHT_MODULE` and `CHROME_PATH` select those installations. `shots.json` records the exact states in the four unedited 1280×720 browser captures.
 
 Original game code, shapes, effects, names and synthesized score. MIT licensed. Built for [make.fun](https://make.fun/bounty/best-arcade-game-20261201-2000).
+
+### Five-wave stages
+
+EMBER WAKE (waves 1–5) is an indigo starfield. GOLDEN DEEP (6–10) moves into curling gold nebulae, drifting shards and a filigree border; PALE THRONE (11–15) has crystal buttresses, falling pale dust and a faceted frame. The amber heart remains your landmark. These decorations never collide. HUD, stage-start banners and cleared-stage drafts identify each chapter.
+
+Stage 2 multiplies ordinary enemy count by 1.25 and movement speed by 1.1; stage 3 uses 1.5 and 1.2. Tougher types become more common, formations tighten, and ordinary enemy HP, score and radii stay fixed. After stage 3, ENDLESS stages each compound count by 1.1 and speed by 1.05, cycling the three places. Boss patterns remain unchanged. Every fifth wave awards an additional 5,000 × stage number score and 20 coins. Wave 1 retains its seven-shard first-shot chain. `stages.js` owns progression; `scenery.js` draws the non-interactive environments.

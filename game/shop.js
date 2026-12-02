@@ -2,11 +2,11 @@
 import { announce, impact, notice } from './feel.js';
 export const SHOP_LAYOUT = { x: 88, y: 480, width: 208, height: 116, gap: 16 };
 export const SHOP = [
-  { id: 'bomb', name: 'BOMB', price: 10, detail: 'First foes explode', color: '#ffad69' },
-  { id: 'shield', name: 'SHIELD', price: 10, detail: 'Next hit blocked', color: '#88ffbc' },
-  { id: 'slow', name: 'SLOW-TIME', price: 30, detail: 'Foes + shots / 5s', color: '#bfa5ff' },
-  { id: 'magnet', name: 'MAGNET', price: 50, detail: 'Pull gold all wave', color: '#e5c394' },
-  { id: 'life', name: 'EXTRA LIFE', price: 100, detail: '+1 heart / cap 4', color: '#ffd88a' },
+  { id: 'bomb', name: 'BOMB', price: 15, detail: 'First foes explode', color: '#ffad69' },
+  { id: 'shield', name: 'SHIELD', price: 15, detail: 'Next hit blocked', color: '#88ffbc' },
+  { id: 'slow', name: 'SLOW-TIME', price: 40, detail: 'Foes + shots / 5s', color: '#bfa5ff' },
+  { id: 'magnet', name: 'MAGNET', price: 75, detail: 'Pull gold all wave', color: '#e5c394' },
+  { id: 'life', name: 'EXTRA LIFE', price: 150, detail: '+1 heart / cap 4', color: '#ffd88a' },
 ];
 export function createShop() {
   return { bought: [], pending: [], history: [], bombArmed: false, slowTime: 0, magnetWave: 0 };
@@ -47,6 +47,6 @@ export function updateShop(world, dt) {
     const victims = world.enemies.filter(e => !e.dead && e.warning <= 0);
     for (const enemy of victims) world.damageEnemy(enemy, enemy.hp + 1, 'bomb');
     world.hostile = []; impact(world, 12); world.audio.effect('nova');
-    announce(world, 'BOMB', 'FIRST ARRIVALS DETONATED', 1.1);
+    if (!world.feel.banner.startsWith('STAGE ') || world.feel.bannerTime <= 0) announce(world, 'BOMB', 'FIRST ARRIVALS DETONATED', 1.1);
   }
 }

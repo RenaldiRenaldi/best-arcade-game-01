@@ -2,6 +2,7 @@
 import { ARENA, CORE, COLORS, TAU, clamp, angleTo, distance } from './config.js';
 import { trail } from './particles.js';
 import { enemyShot } from './shots.js';
+import { stageFor } from './stages.js';
 export const ENEMY_TYPES = [
   { name: 'DRIFTER', color: '#ed7960', sides: 4, radius: 18, hp: 1, speed: 46, score: 100, intro: 1, hint: 'Slow pursuit. Shoot the cluster.' },
   { name: 'DARTER', color: '#fff1ce', sides: 3, radius: 16, hp: 1, speed: 72, score: 150, intro: 2, hint: 'White flash, then a fast lunge.' },
@@ -14,9 +15,9 @@ export const ENEMY_TYPES = [
 ];
 export function spawnEnemy(world, type, x, y, options = {}) {
   if (world.enemies.length > 180) return null;
-  const def = ENEMY_TYPES[type], loop = Math.floor((world.wave - 1) / 10);
+  const def = ENEMY_TYPES[type], stageSpeed = stageFor(world.wave).speed;
   const enemy = { id: world.nextId++, type, x, y, px: x, py: y, r: def.radius,
-    hp: def.hp * (1 + loop * 0.15), maxHp: def.hp * (1 + loop * 0.15), speed: def.speed * (1 + loop * 0.08),
+    hp: def.hp, maxHp: def.hp, speed: def.speed, stageSpeed,
     color: def.color, age: 0, phase: world.rng.range(0, TAU), cooldown: world.rng.range(1.5, 3.5),
     warning: options.instant ? 0 : 0.85, flash: 0, grazed: false, dead: false, pending: false,
     ...options };
@@ -79,8 +80,8 @@ export function updateEnemies(world, dt) {
         other.x -= ox / gap * force; other.y -= oy / gap * force;
       }
     }
-    e.x = clamp(e.x + vx * dt, ARENA.left + e.r, ARENA.right - e.r);
-    e.y = clamp(e.y + vy * dt, ARENA.top + e.r, ARENA.bottom - e.r);
+    e.x = clamp(e.x + vx * dt * e.stageSpeed, ARENA.left + e.r, ARENA.right - e.r);
+    e.y = clamp(e.y + vy * dt * e.stageSpeed, ARENA.top + e.r, ARENA.bottom - e.r);
     if (d < e.r + player.r && player.dashTime <= 0) world.hit(ENEMY_TYPES[e.type].name, e);
     else if (d < e.r + player.r + 24 && !e.grazed && player.dashTime <= 0 && player.invulnerable <= 0) {
       e.grazed = true; world.graze(e);

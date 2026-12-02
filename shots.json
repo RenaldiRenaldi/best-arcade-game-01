@@ -10,66 +10,81 @@
       "path": "screenshots/02-titan.jpg",
       "target": "boss",
       "seed": 443424806,
-      "frame": 3666,
+      "frame": 3544,
       "wave": 5,
+      "stage": {
+        "name": "EMBER WAKE",
+        "flavor": "ONE LAST STAR AGAINST THE DARK",
+        "center": "#241a29",
+        "middle": "#111026",
+        "edge": "#050719",
+        "glow": "#ffb54430",
+        "rim": "#b58a65",
+        "number": 1,
+        "count": 1,
+        "speed": 1,
+        "tightness": 1
+      },
+      "stageClear": null,
       "mode": "playing",
-      "score": 321250,
+      "score": 306050,
       "lives": 4,
-      "coins": 830,
+      "coins": 738,
       "shop": [
         {
           "item": "bomb",
-          "price": 10,
+          "price": 15,
           "status": "BUY"
         },
         {
           "item": "shield",
-          "price": 10,
+          "price": 15,
           "status": "BUY"
         },
         {
           "item": "slow",
-          "price": 30,
+          "price": 40,
           "status": "BUY"
         },
         {
           "item": "magnet",
-          "price": 50,
+          "price": 75,
           "status": "BUY"
         },
         {
           "item": "life",
-          "price": 100,
+          "price": 150,
           "status": "MAX LIFE"
         }
       ],
       "pendingItems": [],
       "maxLives": 4,
-      "chain": 7,
-      "hitsShown": 7,
+      "chain": 16,
+      "chainBannerShown": false,
+      "hitsShown": 19,
       "multiplier": 1,
       "weapon": 2,
       "stats": {
-        "kills": 178,
+        "kills": 168,
         "maxChain": 16,
-        "maxHits": 58,
+        "maxHits": 49,
         "bestMultiplier": 1,
         "grazes": 0,
         "dashKills": 0,
-        "novaKills": 46,
+        "novaKills": 21,
         "titans": 0,
         "waves": 4,
-        "shots": 629,
-        "scoreFromChains": 303720,
-        "coinsEarned": 830,
+        "shots": 573,
+        "scoreFromChains": 289265,
+        "coinsEarned": 738,
         "coinsSpent": 0,
         "waveTimes": [
           9.750000000000064,
-          12.783333333333548,
-          18.533333333333562,
-          14.76666666666698
+          12.333333333333526,
+          13.916666666666938,
+          14.63333333333364
         ],
-        "elapsed": 60.04999999999787
+        "elapsed": 58.016666666664655
       },
       "history": [
         {
@@ -90,25 +105,8 @@
         }
       ],
       "boss": "HOLLOW STAR",
-      "bossHp": 77.00000000000006,
-      "observations": [
-        {
-          "text": "+1,080",
-          "x": 1053.4637784425536,
-          "y": 443.0615690226273,
-          "size": 17,
-          "width": 86.3,
-          "life": 0.0666666666666656
-        },
-        {
-          "text": "+2,450",
-          "x": 1141.7520852849739,
-          "y": 435.31008959275164,
-          "size": 17,
-          "width": 86.3,
-          "life": 0.0666666666666656
-        }
-      ]
+      "bossHp": 80.00000000000006,
+      "observations": []
     },
     {
       "path": "screenshots/01-chain.jpg",
@@ -116,65 +114,80 @@
       "seed": 443424806,
       "frame": 0,
       "wave": 6,
+      "stage": {
+        "name": "GOLDEN DEEP",
+        "flavor": "THE DEEP GROWS HUNGRIER",
+        "center": "#443019",
+        "middle": "#211a20",
+        "edge": "#0c0a19",
+        "glow": "#ffc34f45",
+        "rim": "#dbb565",
+        "number": 2,
+        "count": 1.25,
+        "speed": 1.1,
+        "tightness": 0.8
+      },
+      "stageClear": null,
       "mode": "playing",
-      "score": 544985,
-      "lives": 4,
-      "coins": 954,
+      "score": 456725,
+      "lives": 2,
+      "coins": 848,
       "shop": [
         {
           "item": "bomb",
-          "price": 10,
+          "price": 15,
           "status": "BUY"
         },
         {
           "item": "shield",
-          "price": 10,
+          "price": 15,
           "status": "BUY"
         },
         {
           "item": "slow",
-          "price": 30,
+          "price": 40,
           "status": "BUY"
         },
         {
           "item": "magnet",
-          "price": 50,
+          "price": 75,
           "status": "BUY"
         },
         {
           "item": "life",
-          "price": 100,
-          "status": "MAX LIFE"
+          "price": 150,
+          "status": "BUY"
         }
       ],
       "pendingItems": [],
       "maxLives": 4,
       "chain": 16,
+      "chainBannerShown": true,
       "hitsShown": 16,
       "multiplier": 4,
       "weapon": 0,
       "stats": {
-        "kills": 206,
+        "kills": 193,
         "maxChain": 16,
-        "maxHits": 58,
+        "maxHits": 49,
         "bestMultiplier": 4,
-        "grazes": 13,
+        "grazes": 24,
         "dashKills": 0,
-        "novaKills": 46,
+        "novaKills": 21,
         "titans": 1,
         "waves": 5,
-        "shots": 697,
-        "scoreFromChains": 521230,
-        "coinsEarned": 954,
+        "shots": 621,
+        "scoreFromChains": 428465,
+        "coinsEarned": 848,
         "coinsSpent": 0,
         "waveTimes": [
           9.750000000000064,
-          12.783333333333548,
-          18.533333333333562,
-          14.76666666666698,
-          12.266666666666856
+          12.333333333333526,
+          13.916666666666938,
+          14.63333333333364,
+          15.016666666666993
         ],
-        "elapsed": 78.19166666667212
+        "elapsed": 82.33333333334417
       },
       "history": [
         {
@@ -200,106 +213,146 @@
       ],
       "observations": [
         {
-          "text": "+3,600",
-          "x": 245.38570337266768,
-          "y": 427.6771865859122,
-          "size": 17,
-          "width": 86.3,
-          "life": 7.181755190543981e-16
-        },
-        {
           "text": "GRAZE",
-          "x": 551.1103459864509,
-          "y": 558.2958399153088,
+          "x": 475.18373929618485,
+          "y": 348.08023062640444,
           "size": 13,
           "width": 62.25,
-          "life": 0.04166666666666738
+          "life": 0.5500000000000013
         },
         {
-          "text": "+2,800",
-          "x": 378.2670808738874,
-          "y": 314.46666666666533,
+          "text": "+1,200",
+          "x": 432.67545365668127,
+          "y": 391.54648924779013,
           "size": 17,
           "width": 86.3,
-          "life": 0.16666666666666735
+          "life": 0.5583333333333346
         },
         {
-          "text": "+3,200",
-          "x": 333.8674878229257,
-          "y": 186.3333333333344,
-          "size": 24,
-          "width": 113.60000000000001,
-          "life": 0.233333333333334
-        },
-        {
-          "text": "+9,000",
-          "x": 633.361299263976,
-          "y": 316.56666666666547,
-          "size": 24,
-          "width": 113.60000000000001,
-          "life": 0.24166666666666733
-        },
-        {
-          "text": "+4,000",
-          "x": 451.56864634763014,
-          "y": 365.59999999999945,
-          "size": 24,
-          "width": 113.60000000000001,
-          "life": 0.6000000000000011
-        },
-        {
-          "text": "+4,400",
-          "x": 418.1686751630308,
-          "y": 405.99999999999955,
-          "size": 24,
-          "width": 113.60000000000001,
+          "text": "+2,400",
+          "x": 439.0397509001521,
+          "y": 434.2954964337475,
+          "size": 17,
+          "width": 86.3,
           "life": 0.6500000000000009
         },
         {
-          "text": "+14,400",
-          "x": 548.5996522193766,
-          "y": 407.633333333333,
-          "size": 24,
-          "width": 129.2,
-          "life": 0.708333333333334
+          "text": "+3,000",
+          "x": 402.0864425229811,
+          "y": 490.92043088949566,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.6500000000000009
         },
         {
-          "text": "+18,200",
-          "x": 426.83542830683626,
-          "y": 446.633333333333,
-          "size": 24,
-          "width": 129.2,
-          "life": 0.708333333333334
+          "text": "+2,400",
+          "x": 452.966617085811,
+          "y": 519.9999999999995,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.6500000000000009
         },
         {
-          "text": "+16,800",
-          "x": 447.03151205883313,
-          "y": 486.0999999999997,
-          "size": 24,
-          "width": 129.2,
-          "life": 0.7250000000000006
+          "text": "+5,000",
+          "x": 373.436467552783,
+          "y": 565.8200462005941,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.6583333333333342
         },
         {
-          "text": "+18,000",
-          "x": 276.68726569439167,
-          "y": 261.1333333333332,
-          "size": 24,
-          "width": 129.2,
-          "life": 0.8333333333333336
+          "text": "+4,320",
+          "x": 601.117201132176,
+          "y": 328.2333333333329,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.6583333333333342
         },
         {
-          "text": "+9,600",
-          "x": 807.3526957283683,
-          "y": 335,
+          "text": "+8,400",
+          "x": 539.0869697416788,
+          "y": 392.93333333333294,
+          "size": 17,
+          "width": 86.3,
+          "life": 0.6833333333333341
+        },
+        {
+          "text": "+4,800",
+          "x": 577.5252301789566,
+          "y": 445.93333333333294,
           "size": 24,
           "width": 113.60000000000001,
+          "life": 0.6833333333333341
+        },
+        {
+          "text": "+10,800",
+          "x": 532.3418859043043,
+          "y": 484.93333333333294,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.6833333333333341
+        },
+        {
+          "text": "+8,000",
+          "x": 485.31841371244616,
+          "y": 565.4999999999998,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.7750000000000005
+        },
+        {
+          "text": "+8,800",
+          "x": 567.3887532902846,
+          "y": 526.4999999999998,
+          "size": 24,
+          "width": 113.60000000000001,
+          "life": 0.7750000000000005
+        },
+        {
+          "text": "+12,000",
+          "x": 773.0086941702783,
+          "y": 331.7333333333331,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.7833333333333338
+        },
+        {
+          "text": "+10,400",
+          "x": 710.6590063277166,
+          "y": 370.96666666666647,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.7916666666666671
+        },
+        {
+          "text": "+10,080",
+          "x": 127.62654846311409,
+          "y": 202.43333333333348,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.8083333333333337
+        },
+        {
+          "text": "+12,000",
+          "x": 667.9333704232813,
+          "y": 568.7666666666667,
+          "size": 24,
+          "width": 129.2,
+          "life": 0.8916666666666667
+        },
+        {
+          "text": "+19,200",
+          "x": 362.7548292097754,
+          "y": 335,
+          "size": 24,
+          "width": 129.2,
           "life": 0.9
         }
       ],
       "riskReplay": {
         "variant": 0,
         "high": 4,
-        "grazes": 13,
+        "grazes": 24,
         "attempts": []
       }
     },
@@ -307,37 +360,51 @@
       "path": "screenshots/03-draft.jpg",
       "target": "draft",
       "seed": 443424806,
-      "frame": 304,
+      "frame": 192,
       "wave": 6,
+      "stage": {
+        "name": "GOLDEN DEEP",
+        "flavor": "THE DEEP GROWS HUNGRIER",
+        "center": "#443019",
+        "middle": "#211a20",
+        "edge": "#0c0a19",
+        "glow": "#ffc34f45",
+        "rim": "#dbb565",
+        "number": 2,
+        "count": 1.25,
+        "speed": 1.1,
+        "tightness": 0.8
+      },
+      "stageClear": null,
       "mode": "draft",
-      "score": 869585,
-      "lives": 4,
-      "coins": 1123,
+      "score": 871585,
+      "lives": 2,
+      "coins": 1133,
       "shop": [
         {
           "item": "bomb",
-          "price": 10,
+          "price": 15,
           "status": "QUEUED"
         },
         {
           "item": "shield",
-          "price": 10,
+          "price": 15,
           "status": "BUY"
         },
         {
           "item": "slow",
-          "price": 30,
+          "price": 40,
           "status": "BUY"
         },
         {
           "item": "magnet",
-          "price": 50,
+          "price": 75,
           "status": "BUY"
         },
         {
           "item": "life",
-          "price": 100,
-          "status": "MAX LIFE"
+          "price": 150,
+          "status": "BUY"
         }
       ],
       "pendingItems": [
@@ -345,32 +412,33 @@
       ],
       "maxLives": 4,
       "chain": 0,
+      "chainBannerShown": false,
       "hitsShown": 0,
       "multiplier": 4,
       "weapon": 3,
       "stats": {
-        "kills": 239,
+        "kills": 246,
         "maxChain": 16,
-        "maxHits": 58,
+        "maxHits": 69,
         "bestMultiplier": 4,
-        "grazes": 13,
+        "grazes": 24,
         "dashKills": 0,
-        "novaKills": 60,
+        "novaKills": 52,
         "titans": 1,
         "waves": 6,
-        "shots": 729,
-        "scoreFromChains": 839630,
-        "coinsEarned": 1133,
-        "coinsSpent": 10,
+        "shots": 641,
+        "scoreFromChains": 835825,
+        "coinsEarned": 1148,
+        "coinsSpent": 15,
         "waveTimes": [
           9.750000000000064,
-          12.783333333333548,
-          18.533333333333562,
-          14.76666666666698,
-          12.266666666666856,
-          14.891666666666973
+          12.333333333333526,
+          13.916666666666938,
+          14.63333333333364,
+          15.016666666666993,
+          19.616666666666195
         ],
-        "elapsed": 82.99166666667185
+        "elapsed": 85.26666666667734
       },
       "history": [
         {
@@ -400,69 +468,84 @@
       "path": "screenshots/04-signal-lost.jpg",
       "target": "over",
       "seed": 443424806,
-      "frame": 1905,
+      "frame": 1897,
       "wave": 8,
+      "stage": {
+        "name": "GOLDEN DEEP",
+        "flavor": "THE DEEP GROWS HUNGRIER",
+        "center": "#443019",
+        "middle": "#211a20",
+        "edge": "#0c0a19",
+        "glow": "#ffc34f45",
+        "rim": "#dbb565",
+        "number": 2,
+        "count": 1.25,
+        "speed": 1.1,
+        "tightness": 0.8
+      },
+      "stageClear": null,
       "mode": "over",
-      "score": 1243740,
+      "score": 1329280,
       "lives": 0,
-      "coins": 1541,
+      "coins": 1609,
       "shop": [
         {
           "item": "bomb",
-          "price": 10,
+          "price": 15,
           "status": "BUY"
         },
         {
           "item": "shield",
-          "price": 10,
+          "price": 15,
           "status": "BUY"
         },
         {
           "item": "slow",
-          "price": 30,
+          "price": 40,
           "status": "BUY"
         },
         {
           "item": "magnet",
-          "price": 50,
+          "price": 75,
           "status": "BUY"
         },
         {
           "item": "life",
-          "price": 100,
+          "price": 150,
           "status": "BUY"
         }
       ],
       "pendingItems": [],
       "maxLives": 4,
       "chain": 0,
+      "chainBannerShown": false,
       "hitsShown": 0,
       "multiplier": 1,
       "weapon": 2,
       "stats": {
-        "kills": 318,
+        "kills": 335,
         "maxChain": 16,
-        "maxHits": 64,
+        "maxHits": 77,
         "bestMultiplier": 4,
-        "grazes": 15,
+        "grazes": 28,
         "dashKills": 0,
-        "novaKills": 71,
+        "novaKills": 52,
         "titans": 1,
         "waves": 7,
-        "shots": 877,
-        "scoreFromChains": 1203360,
-        "coinsEarned": 1551,
-        "coinsSpent": 10,
+        "shots": 773,
+        "scoreFromChains": 1282795,
+        "coinsEarned": 1624,
+        "coinsSpent": 15,
         "waveTimes": [
           9.750000000000064,
-          12.783333333333548,
-          18.533333333333562,
-          14.76666666666698,
-          12.266666666666856,
-          14.891666666666973,
-          18.533333333333562
+          12.333333333333526,
+          13.916666666666938,
+          14.63333333333364,
+          15.016666666666993,
+          19.616666666666195,
+          20.76666666666677
         ],
-        "elapsed": 114.47500000000339
+        "elapsed": 116.61666666667556
       },
       "history": [
         {
@@ -487,7 +570,7 @@
         },
         {
           "wave": 6,
-          "upgrade": "RAPID FIRE"
+          "upgrade": "CORE BLESSING"
         },
         {
           "wave": 7,

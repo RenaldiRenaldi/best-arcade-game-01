@@ -136,6 +136,7 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
   const state = await page.evaluate(async target => {
     const { stepWorld } = await import('./world.js');
     const { SHOP, shopStatus } = await import('./shop.js');
+    const { stageFor } = await import('./stages.js');
     const w = window.lumen.world;
     const observations = [];
     let frame = 0;
@@ -155,8 +156,8 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
     }
     window.lumen.render();
     observations.push(...w.labels.map(label => ({text:label.text,x:label.x,y:label.y,size:label.size,width:label.width,life:label.life})));
-    return { target, seed: w.seed, frame, wave: w.wave, mode: w.mode, score: w.score, lives: w.player.lives,
-      coins: w.coins, shop: SHOP.map((item,index) => ({ item:item.id, price:item.price, status:shopStatus(w,index) })), pendingItems:[...w.shop.pending], maxLives: w.player.maxLives, chain: w.feel.chainDepth, hitsShown: w.mode === 'playing' && w.comboTime > 0 ? w.chainHits : 0, multiplier: w.multiplier,
+    return { target, seed: w.seed, frame, wave: w.wave, stage:stageFor(w.wave), stageClear:w.stageClear, mode: w.mode, score: w.score, lives: w.player.lives,
+      coins: w.coins, shop: SHOP.map((item,index) => ({ item:item.id, price:item.price, status:shopStatus(w,index) })), pendingItems:[...w.shop.pending], maxLives: w.player.maxLives, chain: w.feel.chainDepth, chainBannerShown:w.mode==='playing' && w.feel.chainTime>0, hitsShown: w.mode === 'playing' && w.comboTime > 0 ? w.chainHits : 0, multiplier: w.multiplier,
       weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, observations };
   }, target);
   const names = { cover: '01-chain.jpg', boss: '02-titan.jpg', draft: '03-draft.jpg', over: '04-signal-lost.jpg' };
@@ -192,7 +193,7 @@ await page.keyboard.press('6'); await page.waitForTimeout(70);
 await page.mouse.click(864, 535); await page.waitForTimeout(70);
 await page.keyboard.press('8'); await page.waitForTimeout(70);
 const shopBought = await page.evaluate(() => ({ coins:window.lumen.world.coins, score:window.lumen.world.score, lives:window.lumen.world.player.lives, pending:[...window.lumen.world.shop.pending] }));
-if (shopBought.coins !== shopBefore.coins-100 || shopBought.score !== shopBefore.score || shopBought.lives !== shopBefore.lives || shopBought.pending.length !== 4) throw new Error('Shop UI purchase/duplicate/full-life check failed: '+JSON.stringify({shopBefore,shopBought}));
+if (shopBought.coins !== shopBefore.coins-145 || shopBought.score !== shopBefore.score || shopBought.lives !== shopBefore.lives || shopBought.pending.length !== 4) throw new Error('Shop UI purchase/duplicate/full-life check failed: '+JSON.stringify({shopBefore,shopBought}));
 await page.keyboard.press('1'); await page.waitForTimeout(60);
 const shopActive = await page.evaluate(() => { window.lumen.manual = true; const w=window.lumen.world; return { mode:w.mode, wave:w.wave, shield:w.player.shield, slow:w.shop.slowTime, magnetWave:w.shop.magnetWave, bomb:w.shop.bombArmed, pending:w.shop.pending.length }; });
 if (shopActive.mode !== 'playing' || shopActive.shield !== 1 || shopActive.slow <= 4.7 || shopActive.magnetWave !== shopActive.wave || !shopActive.bomb || shopActive.pending !== 0) throw new Error('Shop effects failed to activate: '+JSON.stringify(shopActive));
