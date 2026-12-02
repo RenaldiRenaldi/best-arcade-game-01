@@ -2,6 +2,7 @@
 export const WIDTH = 1280;
 export const HEIGHT = 720;
 export const LIFE_CAP = 4;
+export const DRAFT_LAYOUT = { x:100, y:234, width:344, height:190, gap:24 };
 export const ARENA = { left: 46, right: 1234, top: 126, bottom: 628 };
 export const CORE = { x: 640, y: 377 };
 export const COLORS = {

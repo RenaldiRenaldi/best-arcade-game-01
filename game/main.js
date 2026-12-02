@@ -5,6 +5,7 @@ import { createWorld, startRun, stepWorld, continueLoop } from './world.js';
 import { renderGame } from './render.js';
 import { clearCombatText } from './feel.js';
 import { WEAPONS } from './weapons.js';
+import { DRAFT_LAYOUT } from './config.js';
 import { SHOP_LAYOUT } from './shop.js';
 
 const canvas = document.querySelector('#game');
@@ -19,8 +20,8 @@ function movement() {
   };
 }
 function selectAt(x, y) {
-  const index = Math.floor((x - 213) / 292);
-  return y >= 234 && y <= 424 && index >= 0 && index < 3 && x <= 213 + index * 292 + 270 ? index : -1;
+  const s=DRAFT_LAYOUT, index=Math.floor((x-s.x)/(s.width+s.gap));
+  return y>=s.y && y<=s.y+s.height && index>=0 && index<3 && x<=s.x+index*(s.width+s.gap)+s.width ? index : -1;
 }
 function handleControls() {
   if (input.take('KeyM')) { audio.unlock(); audio.toggle(); }
