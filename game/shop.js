@@ -8,6 +8,13 @@ export const SHOP = [
   { id: 'magnet', name: 'MAGNET', price: 75, detail: 'Pull gold all wave', color: '#e5c394' },
   { id: 'life', name: 'EXTRA LIFE', price: 150, detail: '+1 heart / cap 4', color: '#ffd88a' },
 ];
+// Early drops are unchanged; later coins use exact fractional carry, never random loss.
+export function dropCoins(world,amount) {
+  const rate=world.wave<=2?1:world.wave<=5?.2:.1;
+  world.coinFraction+=amount*rate;
+  const paid=Math.floor(world.coinFraction+1e-9);world.coinFraction-=paid;
+  world.coins+=paid;world.stats.coinsEarned+=paid;return paid;
+}
 export function createShop() {
   return { bought: [], pending: [], history: [], bombArmed: false, slowTime: 0, magnetWave: 0 };
 }

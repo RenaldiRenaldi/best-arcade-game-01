@@ -43,13 +43,13 @@ The first wave opens with seven connected Drifters: one aimed shot demonstrates 
 
 Twelve enemies have separate shapes, colors and tells: DRIFTER pursues; DARTER telegraphs a lunge; SPINNER curves and splits; WEAVER sways; ORBITER circles and fires orbs; SPLITTER creates Darters; SNIPER telegraphs an aimed bolt; MIMIC mirrors your movement; STALKER is a rose crescent that fades until close; BULWARK is a bronze shield with turning front armor (flank or chain it); SWARMER is a lime wing arriving in sixes; MIRROR is a blue double-triangle that splits into two children after a direct kill, while chains prevent its split. New arrivals show warning rings before becoming dangerous.
 
-Clear waves 2/4/6/8/10/12 to unlock SPREAD / RAIL / ORBIT / NOVA LANCE / FROST / VORTEX alongside the starting PULSE. Choose one of three seeded upgrades after each wave. Stack fire rate, projectiles, chain reach, dash capacity, graze gain, shields or other combinations. A shield renews every wave. Stardust adds score, NOVA charge and two coins.
+Clear waves 2/4/6/8/10/12 to unlock SPREAD / RAIL / ORBIT / NOVA LANCE / FROST / VORTEX alongside the starting PULSE. Choose one of three seeded upgrades after each wave. Stack fire rate, projectiles, chain reach, dash capacity, graze gain, shields or other combinations. A shield renews every wave. Stardust adds score, NOVA charge and coin drops scaled by the current wave.
 
 HOLLOW STAR arrives at wave 5, THE MAW at wave 10, VOID KING at wave 15, CINDER WHEEL at wave 20, and ECLIPSE CHOIR at wave 25. The five Titans rotate thereafter. CINDER WHEEL fires turning gapped rings; ECLIPSE CHOIR fires paired converging fans. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: more numerous and faster ordinary enemies in increasingly tight formations. Start with three lives; Core Blessing or an EXTRA LIFE purchase can expand capacity to four. Every death reports its cause.
 
 ## Coin shop
 
-Coins are separate from score. Every kill earns 1 + floor(chain depth / 4) coins (depth capped at 16), every wave clear earns 5, every stage clear adds 20, and collected gold diamonds earn 2. Spend coins in the draft before choosing your upgrade; one of each item per draft. Grey tiles cannot be bought.
+Coins are separate from score. Waves 1–2 keep full drops: every kill earns 1 + floor(chain depth / 4) coins (depth capped at 16), and collected gold diamonds earn 2. Kill and diamond drops pay 20% in waves 3–5 and 10% from wave 6, with exact fractional carry. Wave clears still pay 5, stage clears add 20, and bounties pay 10. Late gear is a choice: save for a life or buy consumables now. Spend coins in the draft before choosing your upgrade; one of each item per draft. Grey tiles cannot be bought.
 
 | Key | Item | Coins | Effect |
 | --- | --- | ---: | --- |
@@ -80,7 +80,7 @@ Original game code, shapes, effects, names and synthesized score. MIT licensed. 
 
 EMBER WAKE (waves 1–5) is an indigo starfield. GOLDEN DEEP (6–10) moves into curling gold nebulae, drifting shards and a filigree border; PALE THRONE (11–15) has crystal buttresses, falling pale dust and a faceted frame. The amber heart remains your landmark. These decorations never collide. HUD, stage-start banners and cleared-stage drafts identify each chapter.
 
-Stage 2 multiplies ordinary enemy count by 1.25 and movement speed by 1.1; stage 3 uses 1.5 and 1.2. Tougher types become more common, formations tighten, and ordinary enemy HP, score and radii stay fixed. After stage 3, ENDLESS stages each compound count by 1.1 and speed by 1.05, cycling the three places. Bosses have larger bodies, gapped falling bullet curtains and six-minion escort waves during combat. Every fifth wave awards an additional 5,000 × stage number score and 20 coins. Wave 1 retains its seven-shard first-shot chain. `stages.js` owns progression; `scenery.js` draws the non-interactive environments.
+Stage 2 multiplies ordinary enemy count by 1.25 and movement speed by 1.1; stage 3 uses 1.5 and 1.2. Tougher types become more common, formations tighten, and ordinary enemy HP, score and radii stay fixed. After stage 3, ENDLESS stages each compound count by 1.1 and speed by 1.05, cycling the three places. Bosses have larger bodies, alternating gapped curtains from all four edges and six-minion reinforcement waves across the arena. THE MAW telegraphs long diagonal crossings between opposite ends instead of chasing a single crowded corner. Its shared tail hitbox accepts both projectiles and ORBIT blades. Every fifth wave awards an additional 5,000 × stage number score and 20 coins. Wave 1 retains its seven-shard first-shot chain. `stages.js` owns progression; `scenery.js` draws the non-interactive environments.
 
 ## R7 chaincraft and bounty hunts
 

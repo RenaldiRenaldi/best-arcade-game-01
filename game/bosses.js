@@ -35,11 +35,15 @@ export function updateTitan(world, dt) {
       b.cooldown = 1.7;
     }
   } else if (b.titan === 1) {
-    const cycle = b.age % 5;
-    if (cycle < 1.3) { b.chargeAngle = angleTo(b, world.player); b.charging = true; }
-    else { b.charging = false; const speed = cycle < 2.5 ? 410 : 85; b.x += Math.cos(b.chargeAngle) * speed * dt; b.y += Math.sin(b.chargeAngle) * speed * dt; }
+    const cycle=b.age%8.2, leg=Math.floor(b.age/8.2)%2;
+    const destination={x:leg?1140:140,y:leg?235:515};
+    b.charging=cycle<1.3; b.chargeAngle=angleTo(b,destination);
+    if(!b.charging && distance(b,destination)>12) {
+      const travel=Math.min(distance(b,destination),dt*(cycle<6?240:85));
+      b.x+=Math.cos(b.chargeAngle)*travel;b.y+=Math.sin(b.chargeAngle)*travel;
+    }
     b.x = clamp(b.x, ARENA.left + 70, ARENA.right - 70); b.y = clamp(b.y, ARENA.top + 70, ARENA.bottom - 70);
-    b.segments.unshift({ x: b.x, y: b.y }); if (b.segments.length > 100) b.segments.pop();
+    b.segments.unshift({ x: b.x, y: b.y }); if (b.segments.length > 160) b.segments.pop();
     if (b.cooldown <= 0) {
       for (const direction of [-1, 1]) for(let i=-1;i<=1;i++) enemyShot(world, b, b.chargeAngle + direction * Math.PI / 2+i*.18, 125, 6, b.color, 'THE MAW CROSSFIRE');
       b.cooldown = 0.7;
@@ -49,6 +53,11 @@ export function updateTitan(world, dt) {
       const s = b.segments[i];
       for (const shot of world.shots) if (shot.life > 0 && !shot.hit.has(b.id) && segmentDistance(s, { x: shot.px, y: shot.py }, shot) < 25 + shot.r) {
         shot.hit.add(b.id); world.damageEnemy(b, shot.damage, 'shot'); if (shot.pierce-- <= 0) shot.life = 0;
+      }
+      // The existing shared tail hitbox accepts orbit blades as well as projectiles.
+      if(world.player.weapon===3 && (b.bladeCooldown||0)<world.time) for(let blade=0;blade<2;blade++) {
+        const a=world.time*4.2+blade*Math.PI, p=world.player;
+        if(distance(s,{x:p.x+Math.cos(a)*67,y:p.y+Math.sin(a)*67})<38) { b.bladeCooldown=world.time+.35;world.damageEnemy(b,2,'orbit');break; }
       }
       if (distance(s, world.player) < 28 + world.player.r && world.player.dashTime <= 0) world.hit('THE MAW TAIL', s);
     }
@@ -77,18 +86,24 @@ export function updateTitan(world, dt) {
       b.cooldown=rage?.65:1.05;
     }
   }
-  // Gapped curtains keep boss frames active without sealing every escape route.
+  // Alternating paired edges leave deliberate gaps and keep the whole arena active.
   if(b.curtain<=0) {
-    const offset=Math.floor(b.age)%3;
-    for(let i=0;i<13;i++) if(i%4!==offset) enemyShot(world,{x:100+i*88,y:145},Math.PI/2,76,5,'#ffd88a',b.name+' CURTAIN');
+    const vertical=Math.floor(b.age/5)%2===0, gap=Math.floor(b.age)%4;
+    for(let side=0;side<2;side++) for(let i=0;i<(vertical?13:6);i++) if(i%4!==gap) {
+      const origin=vertical?{x:100+i*88,y:side?605:145}:{x:side?1210:70,y:170+i*80};
+      enemyShot(world,origin,vertical?(side?-Math.PI/2:Math.PI/2):(side?Math.PI:0),68,5,'#ffd88a',b.name+' CURTAIN');
+    }
     b.curtain=5;
   }
   if (b.summon <= 0) {
-    for (let i = 0; i < 6; i++) {
-      const a=i/6*TAU+b.age, type=b.titan===2?4:b.titan===3?(i%2?8:0):b.titan===4?(i%2?11:0):0;
-      spawnEnemy(world,type,clamp(b.x+Math.cos(a)*145,80,1200),clamp(b.y+Math.sin(a)*125,163,585));
+    for (let i=0;i<6;i++) {
+      const edge=(i+Math.floor(b.age/3.8))%4, along=.2+(i%3)*.3;
+      const x=edge===0?80:edge===1?1200:100+along*1080;
+      const y=edge===2?165:edge===3?590:180+along*365;
+      const type=b.titan===0?(i%3===0?1:0):b.titan===1?[8,9,11,10,0,3][i]:b.titan===2?4:b.titan===3?(i%2?8:0):(i%2?11:0);
+      spawnEnemy(world,type,x,y);
     }
-    b.summon = 3.8;
+    b.summon=3.8;
   }
   if (world.tick % 3 === 0) trail(world, b.x, b.y, b.color, 18);
   if (distance(b, world.player) < b.r + world.player.r && world.player.dashTime <= 0) world.hit(b.name, b);

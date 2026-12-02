@@ -9,7 +9,7 @@ import { spawnTitan, updateTitan, TITANS } from '../game/bosses.js';
 import { randomStream } from '../game/random.js';
 import { floatText, updateParticles } from '../game/particles.js';
 import { stageFor, stageType } from '../game/stages.js';
-import { SHOP, buyItem, applyShop, shopStatus } from '../game/shop.js';
+import { SHOP, buyItem, applyShop, shopStatus, dropCoins } from '../game/shop.js';
 const sound = { effect() {}, unlock() {} };
 function arena(seed = 1729) {
   const w = createWorld(sound, seed); w.mode = 'playing'; w.player.invulnerable = 0;
@@ -289,5 +289,27 @@ check('Named bounty reward pays once, independently of chain points and wave cle
   const w=arena();const e=spawnEnemy(w,0,200,200,{instant:true,bounty:{name:'ASH CROWN'}});
   assert.equal(e.hp,2);w.damageEnemy(e,2);assert.equal(w.stats.bounties,1);assert.equal(w.coins,11);assert.equal(w.score,2100);assert.equal(w.bounty.complete,true);assert.ok(!w.feel.notices.some(n=>n.text.startsWith('HUNT /')));
   w.damageEnemy(e,10);assert.equal(w.score,2100);
+});
+check('Orbit blades damage the same Maw tail hitbox as projectiles, once per cooldown',()=>{
+  const w=arena();w.wave=10;w.time=1;spawnTitan(w);w.boss.warning=0;w.player.weapon=3;w.player.invulnerable=10;
+  const a=w.time*4.2,p=w.player,tail={x:p.x+Math.cos(a)*67,y:p.y+Math.sin(a)*67};
+  w.boss.segments=Array.from({length:35},()=>({...tail}));const hp=w.boss.hp;
+  updateTitan(w,1/60);assert.equal(w.boss.hp,hp-2);updateTitan(w,1/60);assert.equal(w.boss.hp,hp-2);
+});
+check('Coin drops preserve waves one and two, then tighten with exact fractional carry',()=>{
+  for(const [wave,expected] of [[1,100],[2,100],[3,20],[5,20],[6,10],[20,10]]) {
+    const w=arena();w.wave=wave;for(let i=0;i<100;i++) dropCoins(w,1);
+    assert.equal(w.coins,expected);assert.equal(w.stats.coinsEarned,expected);assert.ok(Math.abs(w.coinFraction)<1e-7);
+  }
+});
+check('The Maw crosses both arena halves; escorts and curtains cover every edge',()=>{
+  const w=arena();w.wave=10;spawnTitan(w);w.boss.warning=0;w.player.invulnerable=100;
+  let left=1280,right=0;const sides=new Set(),directions=new Set();
+  for(let i=0;i<1600;i++) {
+    w.time+=1/60;updateTitan(w,1/60);left=Math.min(left,w.boss.x);right=Math.max(right,w.boss.x);
+    for(const e of w.enemies.filter(e=>!e.boss)) { if(e.x<100)sides.add('L');if(e.x>1180)sides.add('R');if(e.y<180)sides.add('T');if(e.y>580)sides.add('B'); }
+    for(const b of w.hostile.filter(b=>b.cause.endsWith('CURTAIN'))) directions.add(Math.abs(b.vx)>1?(b.vx>0?'R':'L'):(b.vy>0?'D':'U'));
+  }
+  assert.ok(left<180 && right>1100);assert.equal(sides.size,4);assert.equal(directions.size,4);
 });
 console.log(JSON.stringify({ ok: true, checks: checks.length, passed: checks }, null, 2));

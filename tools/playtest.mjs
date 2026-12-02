@@ -113,6 +113,31 @@ await page.evaluate(source => { window.riskBot = new Function('return (' + sourc
 const captures = [];
 for (const target of ['boss', 'cover', 'draft', 'over']) {
   let riskReplay;
+  if(target==='boss') {
+    const replay=await page.evaluate(async()=>{
+      const {stepWorld}=await import('./world.js');
+      window.bossReady=false;const attempts=[];
+      for(let variant=0;variant<18;variant++) {
+        window.lumen.reset(0x1a6e2026);window.lumen.start();const w=window.lumen.world;
+        for(let i=0;i<30000 && w.wave<10 && w.mode!=='over';i++) stepWorld(w,1/60,window.bot(w));
+        const delay=[6,8,10,11,12,5][Math.floor(variant/3)];
+        for(let i=0;i<6000 && w.wave===10 && w.mode==='playing';i++) {
+          const c=window.bot(w);c.nova=false;c.weapon=[4,2,0][variant%3];
+          if(w.boss && w.boss.age<delay) {c.fire=false;c.dash=false;}
+          stepWorld(w,1/60,c);
+          const enemies=w.enemies.filter(e=>!e.dead), coverage=[0,1,2].map(bin=>[...enemies,...w.hostile].filter(e=>Math.min(2,Math.floor((e.x-46)/396))===bin).length);
+          const types=new Set(enemies.filter(e=>e.type>=8 && e.warning<=0 && e.y>280 && e.y<590).map(e=>e.type));
+          const clear=!(w.player.x>400 && w.player.x<980 && w.player.y<310);
+          if(w.boss && w.boss.hp<w.boss.maxHp*.99 && w.hostile.length>=30 && w.rings.filter(r=>r.blast).length>=4 && w.links.length>=2 && w.feel.chainTime>.4 && types.size>=2 && coverage.every(n=>n>=6) && clear) {
+            window.bossReady=true;return {variant,delay,weapon:c.weapon,coverage,attempts};
+          }
+        }
+        attempts.push({variant,mode:w.mode,age:w.boss?.age});
+      }
+      throw new Error('No live spread boss capture: '+JSON.stringify(attempts));
+    });
+    console.log('Spread boss replay:',JSON.stringify(replay));
+  }
   if (target === 'cover') {
     riskReplay = await page.evaluate(async () => {
       const { stepWorld } = await import('./world.js');
@@ -143,16 +168,17 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
     const observations = [];
     let frame = 0;
     for (; frame < 60000; frame++) {
+      if(target==='boss' && window.bossReady) break;
       if (target === 'cover' && w.multiplier >= 4 && w.feel.chainDepth === 16) break;
       if (target === 'over' && w.mode === 'victory') window.lumen.continue();
       const playingDead = target === 'over' && w.wave >= 8 && w.mode === 'playing';
       const dt = 1 / 60;
       const controls = playingDead ? {} : window.bot(w);
       if (target === 'draft' && w.mode === 'draft' && w.wave >= 6) { controls.choice = undefined; if (w.draftAge >= 0.25 && !w.shop.bought.includes('bomb')) controls.buy = 0; }
-      if (target === 'boss' && w.wave === 10) { controls.nova=false; if(w.boss && w.boss.age<12) { controls.fire=false;controls.dash=false; } }
+      if (target === 'boss' && w.wave === 10) { controls.nova=false; if(w.player.y<340) controls.y=Math.max(.6,controls.y); if(w.boss && w.boss.age<12) { controls.fire=false;controls.dash=false; } }
 
       stepWorld(w, dt, controls);
-      if (target === 'boss' && w.wave === 10 && w.boss && w.boss.hp < w.boss.maxHp*.95 && w.hostile.length>=30 && w.rings.filter(r=>r.blast).length>=4 && w.links.length>=2 && w.feel.chainTime>.5 && w.enemies.filter(e=>!e.dead && !e.boss).length>=6) break;
+      if (target === 'boss' && w.wave === 10 && w.boss && w.boss.hp < w.boss.maxHp*.95 && w.hostile.length>=30 && w.rings.filter(r=>r.blast).length>=4 && w.links.length>=2 && w.feel.chainTime>.5 && !(w.player.x>400 && w.player.x<980 && w.player.y<310) && w.enemies.filter(e=>!e.dead && !e.boss).length>=6 && new Set(w.enemies.filter(e=>!e.dead && e.warning<=0 && e.type>=8 && e.y>280 && e.y<590).map(e=>e.type)).size>=2 && [0,1,2].every(bin=>[...w.enemies.filter(e=>!e.dead),...w.hostile].filter(e=>Math.min(2,Math.floor((e.x-46)/396))===bin).length>=6)) break;
       if (target === 'draft' && w.mode === 'draft' && w.wave >= 6 && w.draftAge >= 0.25 && w.shop.bought.includes('bomb')) break;
       if (w.mode === 'over' || w.mode === 'victory') break;
     }
@@ -160,10 +186,10 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
     observations.push(...w.labels.map(label => ({text:label.text,x:label.x,y:label.y,size:label.size,width:label.width,life:label.life})));
     return { target, seed: w.seed, frame, wave: w.wave, stage:stageFor(w.wave), stageClear:w.stageClear, mode: w.mode, score: w.score, lives: w.player.lives,
       coins: w.coins, shop: SHOP.map((item,index) => ({ item:item.id, price:item.price, status:shopStatus(w,index) })), pendingItems:[...w.shop.pending], maxLives: w.player.maxLives, chain: w.feel.chainDepth, chainBannerShown:w.mode==='playing' && w.feel.chainTime>0, hitsShown: w.mode === 'playing' && w.comboTime > 0 ? w.chainHits : 0, multiplier: w.multiplier,
-      weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, bossMaxHp:w.boss?.maxHp, enemiesAlive:w.enemies.filter(e=>!e.dead).length, bullets:w.hostile.length, visibleLinks:w.links.length, activeBlasts:w.rings.filter(r=>r.blast).length, notices:w.feel.notices, draft:w.draft.map(c=>({id:c.id,name:c.name,owned:w.mods[c.id],max:c.max})), observations };
+      weapon: w.player.weapon, playerPosition:{x:w.player.x,y:w.player.y,invulnerable:w.player.invulnerable}, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, bossMaxHp:w.boss?.maxHp, enemiesAlive:w.enemies.filter(e=>!e.dead).length, bullets:w.hostile.length, visibleLinks:w.links.length, activeBlasts:w.rings.filter(r=>r.blast).length, notices:w.feel.notices, visibleNewEnemies:w.enemies.filter(e=>!e.dead && e.type>=8 && e.warning<=0).map(e=>({type:e.type,x:e.x,y:e.y,visibility:e.visibility??1})), coverage:[0,1,2].map(bin=>[...w.enemies.filter(e=>!e.dead),...w.hostile].filter(e=>Math.min(2,Math.floor((e.x-46)/396))===bin).length), draft:w.draft.map(c=>({id:c.id,name:c.name,owned:w.mods[c.id],max:c.max})), observations };
   }, target);
   const names = { cover: '01-chain.jpg', boss: '02-titan.jpg', draft: '03-draft.jpg', over: '04-signal-lost.jpg' };
-  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 16 && state.multiplier >= 4 : target === 'boss' ? state.boss === 'THE MAW' : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
+  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 16 && state.multiplier >= 4 : target === 'boss' ? state.boss === 'THE MAW' && state.mode==='playing' && state.chainBannerShown && state.hitsShown>0 && state.coverage.every(n=>n>=6) && !(state.playerPosition.x>400 && state.playerPosition.x<980 && state.playerPosition.y<310) : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
   if (!valid) throw new Error('Capture condition missed: ' + JSON.stringify(state));
   const path = resolve('screenshots', names[target]);
   await page.screenshot({ path, type: 'jpeg', quality: 89 }); captures.push({ path: 'screenshots/' + names[target], ...state, ...(riskReplay ? { riskReplay } : {}) });

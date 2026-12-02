@@ -1,7 +1,7 @@
 // Five-wave chapters share one difficulty and palette definition.
 const CHAPTERS = [
   { name:'EMBER WAKE', flavor:'ONE LAST STAR AGAINST THE DARK', center:'#241a29', middle:'#111026', edge:'#050719', glow:'#ffb54430', rim:'#b58a65' },
-  { name:'GOLDEN DEEP', flavor:'THE DEEP GROWS HUNGRIER', center:'#443019', middle:'#211a20', edge:'#0c0a19', glow:'#ffc34f45', rim:'#dbb565' },
+  { name:'GOLDEN DEEP', flavor:'THE DEEP GROWS HUNGRIER', center:'#352b32', middle:'#11142e', edge:'#06091c', glow:'#ffc34f45', rim:'#dbb565' },
   { name:'PALE THRONE', flavor:'THE THRONE DEMANDS YOUR LIGHT', center:'#302843', middle:'#19172f', edge:'#09091d', glow:'#c6acff30', rim:'#b8a1dc' },
 ];
 export function stageFor(wave) {

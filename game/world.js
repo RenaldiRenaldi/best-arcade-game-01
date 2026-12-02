@@ -10,7 +10,7 @@ import { updateShots } from './shots.js';
 import { fireWeapon, WEAPONS } from './weapons.js';
 import { beginWave, updateWaves } from './waves.js';
 import { UPGRADES, chooseUpgrade, draftUpgrades } from './upgrades.js';
-import { createShop, buyItem, updateShop } from './shop.js';
+import { createShop, buyItem, updateShop, dropCoins } from './shop.js';
 
 export function createWorld(audio, seed = 0x1a6e2026) {
   const world = {
@@ -59,9 +59,7 @@ export function detonate(world, enemy, source = 'shot', half = false) {
   world.comboTime = 3;
   const depth = world.combo;
   const baseCoins=1+Math.floor(depth/4);
-  world.coinFraction+=baseCoins*(world.mods.greed?1.5:1);
-  const coins=Math.floor(world.coinFraction);world.coinFraction-=coins;
-  world.coins += coins; world.stats.coinsEarned += coins;
+  dropCoins(world,baseCoins*(world.mods.greed?1.5:1));
   const base = enemy.boss ? 5000 : ENEMY_TYPES[enemy.type].score;
   const points = Math.round(base * depth * world.multiplier * (half ? 0.5 : 1));
   world.score += points;
@@ -206,7 +204,7 @@ function updatePickups(world, dt) {
     const d = distance(drop, world.player); drop.life -= dt;
     if (world.shop.magnetWave === world.wave || d < 72 + world.mods.magnet * 220) { const a = angleTo(drop, world.player); drop.vx += Math.cos(a) * dt * 1400; drop.vy += Math.sin(a) * dt * 1400; }
     drop.x += drop.vx * dt; drop.y += drop.vy * dt; drop.vx *= Math.exp(-dt * 2); drop.vy *= Math.exp(-dt * 2);
-    if (d < 20) { drop.life = 0; world.coins += 2; world.stats.coinsEarned += 2; world.score += 25 * world.multiplier; world.nova = Math.min(100, world.nova + 0.8); }
+    if (d < 20) { drop.life = 0; dropCoins(world,2); world.score += 25 * world.multiplier; world.nova = Math.min(100, world.nova + 0.8); }
   }
   world.pickups = world.pickups.filter(p => p.life > 0);
 }
