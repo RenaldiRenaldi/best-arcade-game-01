@@ -9,7 +9,7 @@ export const WAVE_NAMES = ['FIRST LIGHT', 'THREAD THE DARK', 'ORBITAL DECAY', 'T
 export function beginWave(world) {
   clearCombatText(world);
   world.waveTime = 0; world.waveClearTime = 0; world.spawnQueue = []; world.hostile = [];
-  world.combo = 0; world.comboTime = 0;
+  world.combo = 0; world.chainHits = 0; world.comboTime = 0;
   world.player.invulnerable = Math.max(world.player.invulnerable, 1.3);
   world.player.shield = world.mods.shield > 0 ? 1 : 0;
   const recipe = (world.wave - 1) % 10, loop = Math.floor((world.wave - 1) / 10);

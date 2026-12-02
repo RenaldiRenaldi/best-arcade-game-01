@@ -16,7 +16,7 @@ export function floatText(world, x, y, text, color, size = 19) {
   x = Math.max(60 + width / 2, Math.min(1220 - width / 2, x));
   y = Math.max(185, Math.min(600, y));
   for (let attempt = 0; attempt < 14; attempt++) {
-    if (x + width / 2 > 420 && x - width / 2 < 860 && y > 145 && y < 275) y = 275;
+    if (x + width / 2 > 420 && x - width / 2 < 980 && y > 140 && y < 335) y = 335;
     const occupied = world.labels.some(label => label.life > 0.15 && Math.abs(label.x - x) < (width + label.width) / 2 && Math.abs(label.y - y) < (size + label.size) / 2 + 12);
     if (!occupied) { world.labels.push({ x, y, text, color, size, width, life: 0.9, max: 0.9 }); return; }
     y += size + 15;
@@ -25,7 +25,18 @@ export function floatText(world, x, y, text, color, size = 19) {
   // A crowded cluster keeps its existing readable awards instead of piling on.
 }
 export function chainLink(world, a, b, depth) {
-  world.links.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, depth, life: 0.55, max: 0.55 });
+  world.links.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, depth, life: 0.7, max: 0.7 });
+}
+export function chainBurst(world, x, y, depth) {
+  const rng = world.fx;
+  for (let i = 0; i < 21; i++) {
+    const angle = rng.range(0, TAU), speed = rng.range(45, 230) * (1 + Math.min(depth, 16) * 0.02);
+    const life = rng.range(0.3, 0.72), kind = i < 3 ? 'smoke' : i < 8 ? 'mote' : 'ember';
+    world.particles.push({ x, y, px: x, py: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life, max: life, kind, angle, size: kind === 'smoke' ? rng.range(8, 15) : rng.range(2, 4),
+      color: kind === 'smoke' ? '#624153' : kind === 'mote' ? '#ffe29a' : i % 2 ? '#ffae3d' : '#fff0a6' });
+  }
+  if (world.particles.length > 1800) world.particles.splice(0, world.particles.length - 1800);
 }
 export function trail(world, x, y, color, size = 5) {
   if (world.particles.length >= 1800) return;

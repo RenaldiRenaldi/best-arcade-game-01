@@ -161,8 +161,11 @@ function drawEnemies(ctx, world) {
 }
 function drawEnemySilhouette(ctx, type, radius, color, line = 2.5) {
   ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = line;
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.shadowColor = color; ctx.shadowBlur = 13;
-  if (type === 2) {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.shadowColor = color; ctx.shadowBlur = 7;
+  if (type === 4) {
+    ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.25, radius * 0.42, -0.55, 0, TAU); ctx.stroke();
+  } else if (type === 2) {
     for (let arm = 0; arm < 4; arm++) {
       ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -radius * 0.22); ctx.lineTo(radius, -radius * 0.18);
       ctx.lineTo(radius * 0.58, radius * 0.57); ctx.lineTo(radius * 0.28, radius * 0.25); ctx.stroke();
@@ -252,18 +255,38 @@ function drawPlayer(ctx, world) {
   }
 }
 function drawEffects(ctx, world) {
+  ctx.save(); ctx.beginPath(); ctx.rect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top); ctx.clip();
+  const newestBlasts = world.rings.filter(r => r.blast).slice(-7);
   for (const ring of world.rings) {
     const alpha = clamp(ring.life / ring.duration, 0, 1);
-    ctx.save(); ctx.globalAlpha = alpha * 0.85; ctx.strokeStyle = ring.color; ctx.lineWidth = ring.blast ? 3.5 : 2;
-    ctx.shadowColor = ring.color; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.radius, 0, TAU); ctx.stroke(); ctx.restore();
+    if (ring.blast && !newestBlasts.includes(ring)) continue;
+    ctx.save(); ctx.globalAlpha = ring.blast ? Math.sqrt(alpha) * 0.88 : alpha * 0.5;
+    const radii = ring.blast ? [0.58, 0.82, 1.15] : [1];
+    radii.forEach((fraction, i) => {
+      ctx.strokeStyle = ring.blast ? ['#fff2ac', '#ffbd48', '#ff742d'][i] : ring.color;
+      ctx.lineWidth = ring.blast ? [2, 4, 2.5][i] : 1.5;
+      ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = ring.blast ? 12 : 6;
+      ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.radius * fraction, 0, TAU); ctx.stroke();
+    });
+    if (ring.blast) {
+      ctx.strokeStyle = '#ffd579'; ctx.lineWidth = 1.7; ctx.shadowBlur = 8;
+      for (let ray = 0; ray < 8; ray++) {
+        const a = ray * TAU / 8 + ring.x * 0.01;
+        ctx.beginPath(); ctx.moveTo(ring.x + Math.cos(a) * ring.radius * 1.1, ring.y + Math.sin(a) * ring.radius * 1.1);
+        ctx.lineTo(ring.x + Math.cos(a) * (ring.radius * 1.1 + 9 * alpha), ring.y + Math.sin(a) * (ring.radius * 1.1 + 9 * alpha)); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
-  for (const link of world.links) {
+  for (const link of world.links.slice(-28)) {
     const alpha = clamp(link.life / link.max, 0, 1);
-    ctx.save(); ctx.globalAlpha = alpha * 0.9; ctx.lineWidth = 1.8 + Math.min(link.depth * 0.18, 2.5);
-    ctx.setLineDash([7, 6]); ctx.lineDashOffset = world.time * -48;
-    ctx.strokeStyle = link.depth > 7 ? '#ffd88a' : link.depth % 2 ? '#65edff' : '#ff91ce';
-    ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 15; ctx.beginPath(); ctx.moveTo(link.ax, link.ay); ctx.lineTo(link.bx, link.by); ctx.stroke();
-    ctx.setLineDash([]); ctx.restore();
+    ctx.save(); ctx.globalAlpha = alpha * 0.85;
+    ctx.strokeStyle = '#ff87c5'; ctx.shadowColor = '#ff57ad'; ctx.shadowBlur = 12; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(link.ax, link.ay); ctx.lineTo(link.bx, link.by); ctx.stroke();
+    ctx.strokeStyle = '#ffe0f1'; ctx.lineWidth = 1.3; ctx.stroke();
+    const travel = clamp((1 - alpha) * 3, 0, 1);
+    glowDot(ctx, link.ax + (link.bx - link.ax) * travel, link.ay + (link.by - link.ay) * travel, 4, '#ffe0f1', alpha);
+    ctx.restore();
   }
   for (const p of world.particles) {
     const alpha = clamp(p.life / p.max, 0, 1);
@@ -271,16 +294,19 @@ function drawEffects(ctx, world) {
     ctx.strokeStyle = p.color; ctx.fillStyle = p.color; ctx.lineWidth = p.kind === 'shard' ? 1.8 : p.size;
     ctx.shadowColor = p.color; ctx.shadowBlur = p.size * 3;
     ctx.beginPath();
+    if (p.kind === 'smoke') {
+      ctx.shadowBlur = 0; ctx.globalAlpha = alpha * 0.09;
+      ctx.arc(p.x, p.y, p.size * (2 - alpha), 0, TAU); ctx.fill(); ctx.restore(); continue;
+    }
+    if (p.kind === 'mote') {
+      ctx.lineWidth = 1.3; ctx.ellipse(p.x, p.y, p.size, p.size * 0.65, p.angle, 0, TAU); ctx.stroke(); ctx.restore(); continue;
+    }
     if (p.kind === 'trail') {
       ctx.arc(p.x, p.y, Math.max(0.2, p.size * alpha), 0, TAU); ctx.fill(); ctx.restore(); continue;
     }
     if (p.kind === 'shard') { ctx.moveTo(p.px, p.py); ctx.lineTo(p.x + Math.cos(p.angle) * p.size * 2, p.y + Math.sin(p.angle) * p.size * 2); }
     else { ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); }
     ctx.stroke(); ctx.restore();
-  }
-  if (world.mode === 'playing') for (const label of world.labels) {
-    if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 860 && label.y + label.size > 150 && label.y - label.size < 240) continue;
-    text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), shadow: label.color, blur: 6 });
   }
   for (const drop of world.pickups) {
     ctx.save(); ctx.translate(drop.x, drop.y); ctx.rotate(world.time * 1.5); polygon(ctx, 0, 0, 6, 4, 0, '#ffd88a', true, 1.4); ctx.restore();
@@ -290,6 +316,13 @@ function drawEffects(ctx, world) {
     ctx.save(); ctx.globalAlpha = Math.min(1, d.life); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#ff6a7d'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.sx, d.sy); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(d.x, d.y, 16 + Math.sin(world.time * 9) * 2, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  ctx.restore();
+}
+function drawCombatLabels(ctx, world) {
+  if (world.mode === 'playing') for (const label of world.labels) {
+    if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 980 && label.y + label.size > 140 && label.y - label.size < 310) continue;
+    text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), shadow: label.color, blur: 6 });
   }
 }
 function drawHud(ctx, world) {
@@ -382,7 +415,7 @@ function drawTitle(ctx, world) {
   if (world.best > 0) text(ctx, 'PERSONAL BEST  ' + formatScore(world.best), 640, 644, 11, '#c6bb91', { align: 'center', weight: 700 });
 }
 function drawBossBanner(ctx, world) {
-  if (world.feel.bannerTime <= 0 || !world.boss) return;
+  if (world.feel.bannerTime <= 0 || !world.boss || world.comboTime > 0 && world.chainHits > 0) return;
   const t = world.feel.bannerTime, alpha = Math.min(1, (3.6 - t) * 2.2, t * 1.5);
   text(ctx, world.boss.name, 640, 205, 31, world.boss.color, { align: 'center', alpha, weight: 800, shadow: world.boss.color, blur: 18, stroke: '#080b22', strokeWidth: 5 });
   text(ctx, TITANS[world.boss.titan].subtitle.toUpperCase(), 640, 232, 11, '#e9e4d7', { align: 'center', alpha, weight: 700 });
@@ -391,11 +424,29 @@ function drawChainCallout(ctx, world) {
   if (world.feel.chainTime <= 0) return;
   const depth = world.feel.chainDepth, t = world.feel.chainTime;
   ctx.save(); ctx.globalAlpha = Math.min(1, t * 2);
-  rounded(ctx, 440, 168, 400, 53, 14, '#080b22', depth >= 8 ? '#bc9155' : '#32899b', 1.5);
-  text(ctx, 'CHAIN ×' + depth + '!', 640, 187, 31, depth >= 8 ? '#fff0ca' : '#91f6ff', {
+  rounded(ctx, 440, 173, 260, 53, 14, '#080b22', depth >= 8 ? '#bc9155' : '#32899b', 1.5);
+  text(ctx, 'CHAIN ×' + depth + '!', 570, 191, 27, depth >= 8 ? '#fff0ca' : '#91f6ff', {
     align: 'center', weight: 900, shadow: depth >= 8 ? '#ffb956' : '#26dcff', blur: 12,
   });
-  text(ctx, depth >= 16 ? 'MAXIMUM RESONANCE' : depth >= 8 ? 'MEGA CHAIN' : 'KEEP THE LIGHT MOVING', 640, 209, 13, '#ffd88a', { align: 'center', weight: 800 });
+  text(ctx, depth >= 16 ? 'MAXIMUM RESONANCE' : depth >= 8 ? 'MEGA CHAIN' : 'KEEP THE LIGHT MOVING', 570, 213, 12, '#ffd88a', { align: 'center', weight: 800 });
+  ctx.restore();
+}
+function drawComboHits(ctx, world) {
+  if (world.comboTime <= 0 || world.chainHits <= 0) return;
+  const alpha = Math.min(1, world.comboTime / 0.5);
+  const pop = 1 + Math.max(0, world.feel.chainTime - 0.8) * 0.2;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(836, 223); ctx.scale(pop, pop);
+  ctx.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const angle = -Math.PI / 2 + i * TAU / 24, radius = i % 2 ? 0.77 : 1;
+    const x = Math.cos(angle) * 116 * radius, y = Math.sin(angle) * 57 * radius;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.fillStyle = '#48203f'; ctx.strokeStyle = '#ff91c9'; ctx.lineWidth = 2;
+  ctx.shadowColor = '#ff57ad'; ctx.shadowBlur = 13; ctx.fill(); ctx.stroke();
+  text(ctx, world.chainHits + ' HITS', 0, 0, world.chainHits >= 100 ? 35 : 40, '#ffdaec', {
+    align: 'center', weight: 900, stroke: '#2b122c', strokeWidth: 5, shadow: '#ff77be', blur: 6,
+  });
   ctx.restore();
 }
 function drawNotices(ctx, world) {
@@ -407,7 +458,7 @@ function drawNotices(ctx, world) {
   });
 }
 function drawMiniChallenge(ctx, world) {
-  if (world.wave < 4 || world.mode !== 'playing' || world.boss || world.feel.chainTime > 0) return;
+  if (world.wave < 4 || world.mode !== 'playing' || world.boss || world.comboTime > 0) return;
   const next = world.stats.maxChain >= 10 ? 'NEXT  /  ×16 CHAIN' : 'CONTRACT  /  CHAIN ×10';
   text(ctx, next, 640, 190, 16, world.stats.maxChain >= 10 ? '#ffd88a' : '#b1bdd5', { align: 'center', weight: 700 });
 }
@@ -546,7 +597,7 @@ function drawChainGuide(ctx, world) {
   rounded(ctx, left, 295, 458, 286, 13, 'rgba(255,216,138,.035)', 'rgba(255,216,138,.23)');
   rounded(ctx, right, 295, 458, 286, 13, 'rgba(101,237,255,.035)', 'rgba(101,237,255,.23)');
   text(ctx, 'ONE KILL. A THOUSAND SPARKS.', left + 22, 322, 15, '#ffd88a', { weight: 800 });
-  wrappedText(ctx, 'Every shard you destroy explodes. Its shockwave damages nearby shards after a short delay. They explode too. The dotted filaments show where each chain travelled.', left + 22, 356, 411, 12, '#b7c6dc', 20);
+  wrappedText(ctx, 'Every shard you destroy explodes. Its shockwave damages nearby shards after a short delay. They explode too. The pink flashes show each detonation jumping to the next shard.', left + 22, 356, 411, 12, '#b7c6dc', 20);
   text(ctx, 'BASE VALUE × CHAIN × RISK', left + 22, 448, 16, '#fff0ca', { weight: 800 });
   wrappedText(ctx, 'A 100-point Drifter at chain ×12 and risk ×6 pays 7,200. Chain depth tops out at ×16. Keep killing within three seconds or the combo resets. New wave, new chain.', left + 22, 479, 411, 11, '#a5b7d1', 19);
   text(ctx, 'FLY CLOSE. KEEP YOUR LIGHT.', right + 22, 322, 15, '#65edff', { weight: 800 });
@@ -562,20 +613,20 @@ export function renderGame(canvas, world) {
     const magnitude = Math.min(12, world.feel.shake);
     ctx.translate(Math.sin(world.time * 71) * magnitude, Math.cos(world.time * 83) * magnitude * 0.6);
   }
-  background(ctx, world); drawShots(ctx, world); drawEnemies(ctx, world); drawPlayer(ctx, world); drawEffects(ctx, world);
+  background(ctx, world); drawEffects(ctx, world); drawShots(ctx, world); drawEnemies(ctx, world); drawPlayer(ctx, world); drawCombatLabels(ctx, world);
   if (world.feel.flash > 0) {
     ctx.fillStyle = `rgba(255,226,166,${Math.min(0.09, world.feel.flash * 0.3)})`;
     ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
   }
   ctx.restore(); drawHud(ctx, world); drawMiniChallenge(ctx, world);
-  if (world.mode === 'playing') { drawBossBanner(ctx, world); drawChainCallout(ctx, world); drawNotices(ctx, world); }
+  if (world.mode === 'playing') { drawBossBanner(ctx, world); drawChainCallout(ctx, world); drawComboHits(ctx, world); drawNotices(ctx, world); }
   if (world.mode === 'title') drawTitle(ctx, world);
   else if (world.mode === 'guide') drawFieldGuide(ctx, world);
   else if (world.mode === 'draft') drawDraft(ctx, world);
   else if (world.mode === 'paused') drawPaused(ctx);
   else if (world.mode === 'over') drawGameOver(ctx, world);
   else if (world.mode === 'victory') drawVictory(ctx, world);
-  else if (world.feel.bannerTime > 0 && !world.boss) {
+  else if (world.feel.bannerTime > 0 && !world.boss && world.comboTime <= 0) {
     const alpha = clamp(Math.min(world.feel.bannerTime * 2, (2.5 - world.feel.bannerTime) * 3), 0, 1);
     text(ctx, world.feel.banner, 640, 200, 27, '#fff0ca', { align: 'center', alpha, weight: 800, shadow: '#ffd88a' });
     if (world.feel.sub) text(ctx, world.feel.sub, 640, 229, 12, '#97a7c4', { align: 'center', alpha, weight: 700 });

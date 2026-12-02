@@ -3,7 +3,7 @@
 import { ARENA, clamp, distance, segmentDistance, angleTo } from './config.js';
 import { randomStream } from './random.js';
 import { createFeel, updateFeel, impact, announce, notice, clearCombatText } from './feel.js';
-import { burst, floatText, chainLink, trail, updateParticles } from './particles.js';
+import { burst, chainBurst, floatText, chainLink, trail, updateParticles } from './particles.js';
 import { updateEnemies, splitEnemy, ENEMY_TYPES } from './enemies.js';
 import { updateTitan } from './bosses.js';
 import { updateShots } from './shots.js';
@@ -21,10 +21,10 @@ export function createWorld(audio, seed = 0x1a6e2026) {
     aim: { x: 900, y: 360 }, enemies: [], shots: [], hostile: [], particles: [], rings: [], labels: [], links: [],
     pickups: [], chainQueue: [], spawnQueue: [], mods: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
     unlocked: [true, false, false, false, false], history: [], draft: [], draftAge: 0,
-    combo: 0, comboTime: 0, multiplier: 1, grazeCharge: 0, grazeDecay: 0, nova: 0,
+    combo: 0, chainHits: 0, comboTime: 0, multiplier: 1, grazeCharge: 0, grazeDecay: 0, nova: 0,
     feel: createFeel(), boss: null, cause: '', deathWave: 0, deathMarker: null,
     lastUnlock: '', loopWon: false, goalClaimed: false,
-    stats: { kills: 0, maxChain: 0, bestMultiplier: 1, grazes: 0, dashKills: 0, novaKills: 0,
+    stats: { kills: 0, maxChain: 0, maxHits: 0, bestMultiplier: 1, grazes: 0, dashKills: 0, novaKills: 0,
       titans: 0, waves: 0, shots: 0, scoreFromChains: 0, waveTimes: [], elapsed: 0 },
   };
   try { world.best = Number(localStorage.getItem('lumen.chain.best.v1')) || 0; } catch {}
@@ -48,6 +48,8 @@ export function damageEnemy(world, enemy, amount, source = 'shot', half = false)
 export function detonate(world, enemy, source = 'shot', half = false) {
   if (enemy.dead) return;
   enemy.dead = true;
+  world.chainHits = world.comboTime > 0 ? world.chainHits + 1 : 1;
+  world.stats.maxHits = Math.max(world.stats.maxHits, world.chainHits);
   world.combo = world.comboTime > 0 ? Math.min(16, world.combo + 1) : 1;
   world.comboTime = 3;
   const depth = world.combo;
@@ -60,8 +62,9 @@ export function detonate(world, enemy, source = 'shot', half = false) {
   world.nova = clamp(world.nova + (1.4 + depth * 0.16) * (1 + world.mods.nova * 0.35), 0, 100);
   if (world.nova >= 100 && !world.novaAnnounced) { notice(world, 'NOVA READY — Q', '#b58aff'); world.novaAnnounced = true; }
   burst(world, enemy.x, enemy.y, enemy.color, enemy.boss ? 100 : 19 + Math.min(15, depth), enemy.boss ? 3 : 1 + depth * 0.035);
+  chainBurst(world, enemy.x, enemy.y, depth);
   floatText(world, enemy.x, enemy.y - 25, '+' + points.toLocaleString('en-US'), depth >= 8 ? '#ffd88a' : enemy.color, depth >= 8 ? 24 : 17);
-  impact(world, enemy.boss ? 14 : Math.min(6, 1.5 + depth * 0.2));
+  impact(world, enemy.boss ? 14 : depth >= 10 ? 7 : Math.min(6, 1.5 + depth * 0.2));
   world.audio.effect('kill', depth);
   world.feel.chainDepth = depth; world.feel.chainTime = 0.95; world.feel.lastChainX = enemy.x; world.feel.lastChainY = enemy.y;
   const radius = 105 * (1 + world.mods.radius * 0.4);
@@ -118,7 +121,7 @@ export function hitPlayer(world, cause, source) {
     notice(world, 'SHIELD BROKEN', '#88ffbc'); world.audio.effect('hit'); return true;
   }
   p.lives--; p.invulnerable = 2.3; world.multiplier = 1; world.grazeCharge = 0;
-  world.combo = 0; world.comboTime = 0;
+  world.combo = 0; world.chainHits = 0; world.comboTime = 0;
   world.cause = cause; world.deathWave = world.wave;
   world.deathMarker = { x: p.x, y: p.y, sx: source?.x ?? p.x, sy: source?.y ?? p.y, life: 2.3 };
   burst(world, p.x, p.y, '#fff0ca', 52, 1.7); impact(world, 11, true); world.audio.effect('hit');
@@ -203,7 +206,8 @@ export function stepWorld(world, dt, controls = {}) {
   if (world.mode !== 'playing') return;
   updatePickups(world, dt);
   world.enemies = world.enemies.filter(e => !e.dead);
-  if (world.comboTime > 0) world.comboTime -= dt; else world.combo = 0;
+  if (world.comboTime > 0) world.comboTime = Math.max(0, world.comboTime - dt);
+  if (world.comboTime === 0) { world.combo = 0; world.chainHits = 0; }
   world.grazeDecay -= dt;
   if (world.grazeDecay <= 0 && world.multiplier > 1) { world.multiplier--; world.grazeDecay = 7; }
   if (world.deathMarker) world.deathMarker.life -= dt;

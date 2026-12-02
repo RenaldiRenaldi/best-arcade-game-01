@@ -31,7 +31,12 @@ check('One detonation propagates to thirteen clustered enemies', () => {
   const first = spawnEnemy(w, 0, 270, 300, { instant: true, speed: 0 });
   for (let i = 1; i < 13; i++) spawnEnemy(w, 0, 270 + i * 53, 300, { instant: true, speed: 0 });
   w.damageEnemy(first, 1, 'shot'); advance(w, 180);
-  assert.equal(w.stats.kills, 13); assert.equal(w.stats.maxChain, 13); assert.ok(w.stats.scoreFromChains > 7000);
+  assert.equal(w.stats.maxHits, 13); assert.equal(w.chainHits, 13); assert.equal(w.stats.kills, 13); assert.equal(w.stats.maxChain, 13); assert.ok(w.stats.scoreFromChains > 7000);
+  for (let i = 0; i < 8; i++) {
+    const e = spawnEnemy(w, 0, 1100, 180, { instant: true, speed: 0 }); w.damageEnemy(e, 1);
+  }
+  assert.equal(w.chainHits, 21); assert.equal(w.combo, 16); assert.equal(w.stats.maxHits, 21);
+  advance(w, 181); assert.equal(w.chainHits, 0); assert.equal(w.combo, 0);
 });
 check('Dash detonates a crossed shard and prevents contact damage', () => {
   const w = arena(); spawnEnemy(w, 0, 705, 475, { instant: true, speed: 0 });
@@ -56,7 +61,7 @@ check('A hit resets risk and grants a real cooldown; fatal hit names its cause',
   w.labels.push({ text: 'old award' }); w.feel.chainTime = 1; w.feel.chainDepth = 16;
   w.player.invulnerable = 0; w.hit('HOLLOW STAR BURST', {});
   assert.equal(w.labels.length, 0); assert.equal(w.feel.chainTime, 0); assert.equal(w.feel.chainDepth, 0);
-  assert.equal(w.mode, 'over'); assert.equal(w.player.lives, 0); assert.equal(w.cause, 'HOLLOW STAR BURST');
+  assert.equal(w.mode, 'over'); assert.equal(w.player.lives, 0); assert.equal(w.cause, 'HOLLOW STAR BURST'); assert.equal(w.chainHits, 0);
 });
 check('NOVA pays half score, removes bullets and damages a Titan', () => {
   const w = arena(); spawnEnemy(w, 0, 200, 250, { instant: true, speed: 0 });

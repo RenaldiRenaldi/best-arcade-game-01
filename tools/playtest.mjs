@@ -140,7 +140,7 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
     }
     window.lumen.render();
     return { target, seed: w.seed, frame, wave: w.wave, mode: w.mode, score: w.score, lives: w.player.lives,
-      maxLives: w.player.maxLives, chain: w.feel.chainDepth, multiplier: w.multiplier,
+      maxLives: w.player.maxLives, chain: w.feel.chainDepth, hitsShown: w.mode === 'playing' && w.comboTime > 0 ? w.chainHits : 0, multiplier: w.multiplier,
       weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, observations };
   }, target);
   const names = { cover: '01-chain.jpg', boss: '02-titan.jpg', draft: '03-draft.jpg', over: '04-signal-lost.jpg' };
