@@ -7,7 +7,7 @@ export const WEAPONS = [
   { name: 'SPREAD', short: 'SPR', interval: 0.28, color: '#ff91ce', description: 'Three bolts, wide coverage', unlock: 2 },
   { name: 'RAIL', short: 'RAL', interval: 0.62, color: '#ffd88a', description: 'Piercing beam, heavy damage', unlock: 4 },
   { name: 'ORBIT', short: 'ORB', interval: 0.4, color: '#88ffbc', description: 'Two close-range detonation blades', unlock: 6 },
-  { name: 'NOVA LANCE', short: 'LNC', interval: 0.85, color: '#b58aff', description: 'Charged lance, detonates a line', unlock: 8 },
+  { name: 'NOVA LANCE', short: 'LNC', interval: 1.05, color: '#b58aff', description: 'Charged lance, detonates a line', unlock: 8 },
 ];
 export function fireWeapon(world, dt, firing) {
   const p = world.player, weapon = WEAPONS[p.weapon];
@@ -26,11 +26,12 @@ export function fireWeapon(world, dt, firing) {
   p.muzzleFlash = 0.055;
   p.fireCooldown = weapon.interval / (1 + world.mods.rapid * 0.25);
   const extra = world.mods.twin;
+  const beamDamage = 1 / (1 + extra * 0.22);
   const count = (p.weapon === 1 ? 3 : 1) + extra;
   for (let i = 0; i < count; i++) {
     const a = p.aim + (i - (count - 1) / 2) * (p.weapon === 1 ? 0.18 : 0.065);
-    if (p.weapon === 2) playerShot(world, a, { speed: 1450, damage: 4, pierce: 30, r: 6, color: weapon.color, life: 0.9, beam: true });
-    else if (p.weapon === 4) playerShot(world, a, { speed: 1150, damage: 6, pierce: 60, r: 12, color: weapon.color, life: 1.2, beam: true });
+    if (p.weapon === 2) playerShot(world, a, { speed: 1450, damage: 4 * beamDamage, pierce: 12, r: 6, color: weapon.color, life: 0.9, beam: true });
+    else if (p.weapon === 4) playerShot(world, a, { speed: 1150, damage: 4 * beamDamage, pierce: 8, r: 10, color: weapon.color, life: 1.2, beam: true });
     else playerShot(world, a, { color: weapon.color, damage: p.weapon === 3 ? 0.7 : 1 });
   }
   world.stats.shots += count;

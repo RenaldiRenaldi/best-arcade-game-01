@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "scope": "Matched waves 9–12, three seeds, Twin Shot rank 3, Rapid rank 2, Radius rank 1, Shield rank 1; same movement/aim, no NOVA, weapon locked per trial.",
+  "rows": [
+    {
+      "weapon": "PULSE",
+      "trials": 12,
+      "clears": 12,
+      "kills": 509,
+      "livesLost": 0,
+      "meanSeconds": 13.26
+    },
+    {
+      "weapon": "SPREAD",
+      "trials": 12,
+      "clears": 12,
+      "kills": 517,
+      "livesLost": 0,
+      "meanSeconds": 15.22
+    },
+    {
+      "weapon": "RAIL",
+      "trials": 12,
+      "clears": 12,
+      "kills": 509,
+      "livesLost": 0,
+      "meanSeconds": 13.75
+    },
+    {
+      "weapon": "ORBIT",
+      "trials": 12,
+      "clears": 12,
+      "kills": 533,
+      "livesLost": 0,
+      "meanSeconds": 16.69
+    },
+    {
+      "weapon": "NOVA LANCE",
+      "trials": 12,
+      "clears": 12,
+      "kills": 521,
+      "livesLost": 0,
+      "meanSeconds": 15.21
+    }
+  ]
+}

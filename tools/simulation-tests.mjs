@@ -76,7 +76,7 @@ check('All five weapons produce their distinct attacks', () => {
     const w = arena(); w.player.weapon = weapon; w.aim = { x: 1000, y: 475 };
     fireWeapon(w, 1 / 60, true);
     assert.equal(w.shots.length, weapon === 1 ? 3 : 1);
-    if (weapon === 2 || weapon === 4) assert.ok(w.shots[0].pierce >= 30);
+    if (weapon === 2 || weapon === 4) assert.equal(w.shots[0].pierce, weapon === 2 ? 12 : 8);
     if (weapon === 3) assert.ok(w.particles.some(p => p.color === '#88ffbc'));
   }
 });

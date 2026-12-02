@@ -16,7 +16,7 @@ export function floatText(world, x, y, text, color, size = 19) {
   x = Math.max(60 + width / 2, Math.min(1220 - width / 2, x));
   y = Math.max(185, Math.min(600, y));
   for (let attempt = 0; attempt < 14; attempt++) {
-    if (x + width / 2 > 420 && x - width / 2 < 860 && y > 250 && y < 410) y = 410;
+    if (x + width / 2 > 420 && x - width / 2 < 860 && y > 145 && y < 275) y = 275;
     const occupied = world.labels.some(label => label.life > 0.15 && Math.abs(label.x - x) < (width + label.width) / 2 && Math.abs(label.y - y) < (size + label.size) / 2 + 12);
     if (!occupied) { world.labels.push({ x, y, text, color, size, width, life: 0.9, max: 0.9 }); return; }
     y += size + 15;

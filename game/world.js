@@ -63,7 +63,7 @@ export function detonate(world, enemy, source = 'shot', half = false) {
   floatText(world, enemy.x, enemy.y - 25, '+' + points.toLocaleString('en-US'), depth >= 8 ? '#ffd88a' : enemy.color, depth >= 8 ? 24 : 17);
   impact(world, enemy.boss ? 14 : Math.min(6, 1.5 + depth * 0.2));
   world.audio.effect('kill', depth);
-  world.feel.chainDepth = depth; world.feel.chainTime = 1.8; world.feel.lastChainX = enemy.x; world.feel.lastChainY = enemy.y;
+  world.feel.chainDepth = depth; world.feel.chainTime = 0.95; world.feel.lastChainX = enemy.x; world.feel.lastChainY = enemy.y;
   const radius = 105 * (1 + world.mods.radius * 0.4);
   world.rings.push({ x: enemy.x, y: enemy.y, radius: 10, max: radius, life: 0.55, duration: 0.55, color: enemy.color, blast: true });
   queueBlast(world, enemy, radius, half, false);

@@ -68,16 +68,30 @@ function background(ctx, world) {
   drawCore(ctx, world);
 }
 function drawCore(ctx, world) {
-  const pulse = 1 + Math.sin(world.time * 2.1) * 0.065, r = 24 * pulse;
-  ctx.save(); ctx.globalAlpha = 0.38; ctx.strokeStyle = '#ffd88a'; ctx.lineWidth = 1;
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath(); ctx.arc(CORE.x, CORE.y, 38 + i * 12 + Math.sin(world.time + i) * 4, 0, TAU); ctx.stroke();
+  // LUMEN's last star is a fractured amber heart; resonance closes its fragments.
+  const resonance = world.feel.chainTime > 0 ? world.feel.chainDepth / 16 : 0;
+  const beat = 1 + Math.pow(Math.max(0, Math.sin(world.time * 3.5)), 9) * 0.12 + resonance * 0.12;
+  ctx.save(); ctx.globalAlpha = world.boss ? 0.25 : 1; ctx.translate(CORE.x, CORE.y); ctx.scale(beat, beat);
+  const halo = ctx.createRadialGradient(0, 0, 15, 0, 0, 112);
+  halo.addColorStop(0, '#ffbe4d50'); halo.addColorStop(1, '#ffbe4d00');
+  ctx.fillStyle = halo; ctx.fillRect(-112, -112, 224, 224);
+  for (let i = 0; i < 8; i++) {
+    const a = i * TAU / 8 + world.time * 0.12, r = 71 - resonance * 9;
+    ctx.save(); ctx.translate(Math.cos(a) * r, Math.sin(a) * r); ctx.rotate(a);
+    ctx.strokeStyle = '#eeb96c'; ctx.fillStyle = '#ffbf5933'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(2, -5); ctx.lineTo(13, 0); ctx.lineTo(2, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
-  ctx.restore(); glowDot(ctx, CORE.x, CORE.y, r * 1.2, '#ffaf45', 0.32); glowDot(ctx, CORE.x, CORE.y, r * 0.76, '#ffd88a', 0.9);
-  ctx.save(); ctx.translate(CORE.x, CORE.y); ctx.rotate(world.time * 0.22);
-  polygon(ctx, 0, 0, r, 8, Math.PI / 8, '#fff0ca', false, 2.2);
-  ctx.rotate(Math.PI / 8); polygon(ctx, 0, 0, r * 0.66, 4, 0, '#fff0ca', false, 1.2); ctx.restore();
-  text(ctx, 'STAR-CORE', CORE.x, CORE.y + 58, 9, '#a68b63', { align: 'center', alpha: 0.75, weight: 600 });
+  ctx.beginPath(); ctx.moveTo(0, 39); ctx.lineTo(-34, 5); ctx.lineTo(-37, -17);
+  ctx.lineTo(-21, -32); ctx.lineTo(-8, -29); ctx.lineTo(0, -17); ctx.lineTo(8, -29);
+  ctx.lineTo(21, -32); ctx.lineTo(37, -17); ctx.lineTo(34, 5); ctx.closePath();
+  const amber = ctx.createLinearGradient(0, -32, 0, 39);
+  amber.addColorStop(0, '#ffe9a9'); amber.addColorStop(0.45, '#bd783b'); amber.addColorStop(1, '#f7d484');
+  ctx.fillStyle = amber; ctx.strokeStyle = '#fff0ca'; ctx.lineWidth = 2.5; ctx.shadowColor = '#ffc267'; ctx.shadowBlur = 22; ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0; ctx.strokeStyle = '#fff1bf'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-34, 5); ctx.lineTo(0, 0); ctx.lineTo(34, 5); ctx.moveTo(0, 0); ctx.lineTo(0, 39);
+  ctx.moveTo(-21, -32); ctx.lineTo(0, 0); ctx.lineTo(21, -32); ctx.stroke();
+  ctx.restore();
+  if (world.mode === 'playing' && !world.boss) text(ctx, 'LAST STAR', CORE.x, CORE.y + 98, 17, '#ffe1a0', { align: 'center', weight: 800 });
 }
 function drawShots(ctx, world) {
   for (const shot of world.hostile) {
@@ -265,7 +279,7 @@ function drawEffects(ctx, world) {
     ctx.stroke(); ctx.restore();
   }
   if (world.mode === 'playing') for (const label of world.labels) {
-    if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 860 && label.y + label.size > 260 && label.y - label.size < 370) continue;
+    if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 860 && label.y + label.size > 150 && label.y - label.size < 240) continue;
     text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), shadow: label.color, blur: 6 });
   }
   for (const drop of world.pickups) {
@@ -284,41 +298,41 @@ function drawHud(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,22,.91)'; ctx.fillRect(0, 0, WIDTH, 114);
   ctx.fillStyle = 'rgba(255,216,138,.53)'; ctx.fillRect(0, 112, WIDTH, 1);
   text(ctx, 'L U M E N', 49, 29, 24, '#ffd88a', { weight: 800, shadow: '#ffd88a', blur: 8 });
-  text(ctx, 'CHAIN THE VOID', 51, 53, 10, '#a8bad6', { weight: 700 });
-  text(ctx, 'WAVE', 51, 90, 10, '#93a3c1', { weight: 700 });
-  text(ctx, String(world.wave).padStart(2, '0'), 91, 91, 26, '#f6f3e9', { weight: 800 });
+  text(ctx, 'CHAIN THE VOID', 51, 55, 15, '#d8e3f4', { weight: 700 });
+  text(ctx, 'WAVE', 51, 90, 18, '#dae4f5', { weight: 700 });
+  text(ctx, String(world.wave).padStart(2, '0'), 119, 90, 32, '#f6f3e9', { weight: 800 });
   const displayScore = formatScore(world.score);
-  text(ctx, 'SCORE', 640, 18, 10, '#9ba9c3', { align: 'center', weight: 700 });
-  text(ctx, displayScore, 629, 51, 31, '#fff0ca', { align: 'right', weight: 800, shadow: '#ffd88a', blur: 12 });
+  text(ctx, 'SCORE', 570, 15, 17, '#dae4f5', { align: 'center', weight: 700 });
+  text(ctx, displayScore, 629, 51, 38, '#fff0ca', { align: 'right', weight: 800, shadow: '#ffd88a', blur: 12 });
   const multiplier = '×' + world.multiplier;
   rounded(ctx, 642, 30, 96, 43, 14, 'rgba(255,216,138,.17)', '#bda469', 1.5);
   text(ctx, multiplier, 690, 51, 29, '#ffd88a', { align: 'center', weight: 800, shadow: '#ffd88a', blur: 8 });
-  text(ctx, 'RISK', 690, 94, 10, '#ffd88a', { align: 'center', weight: 800 });
+  text(ctx, 'RISK', 690, 99, 16, '#ffd88a', { align: 'center', weight: 800 });
   for (let i = 0; i < 4; i++) {
     const active = world.multiplier >= 8 || i < Math.floor(world.grazeCharge * 4);
     rounded(ctx, 651 + i * 22, 79, 13, 3, 1.5, active ? '#65edff' : '#2a3554');
   }
   const best = 'BEST ' + world.stats.maxChain;
-  text(ctx, best, 574, 94, 10, world.stats.maxChain >= 10 ? '#ffd88a' : '#91a0bd', { align: 'center', weight: 700 });
-  text(ctx, 'LIVES', 1023, 20, 9, '#94a2be', { weight: 700 });
+  text(ctx, best, 574, 94, 16, world.stats.maxChain >= 10 ? '#ffd88a' : '#91a0bd', { align: 'center', weight: 700 });
+  text(ctx, 'LIVES', 974, 27, 17, '#dae4f5', { weight: 700 });
   for (let i = 0; i < p.maxLives; i++) drawHeart(ctx, 1082 + i * 30, 31, i < p.lives, i < p.lives ? '#ff7296' : '#45455f');
-  text(ctx, p.lives + ' / ' + p.maxLives, 1231, 32, 13, '#fff0ca', { align: 'right', weight: 700 });
-  text(ctx, 'SHIFT', 1024, 72, 9, '#93a3c1', { weight: 700 });
+  text(ctx, p.lives + ' / ' + p.maxLives, 1231, 32, 19, '#fff0ca', { align: 'right', weight: 700 });
+  text(ctx, 'SHIFT', 974, 75, 17, '#dae4f5', { weight: 700 });
   for (let i = 0; i < 1 + world.mods.dash; i++) {
-    rounded(ctx, 1070 + i * 31, 62, 23, 21, 6, i < p.dashes ? 'rgba(101,237,255,.19)' : 'rgba(123,140,179,.08)', i < p.dashes ? '#65edff' : '#34415f');
-    text(ctx, '↗', 1081 + i * 31, 72, 14, i < p.dashes ? '#65edff' : '#526080', { align: 'center' });
+    rounded(ctx, 1044 + i * 31, 62, 23, 21, 6, i < p.dashes ? 'rgba(101,237,255,.19)' : 'rgba(123,140,179,.08)', i < p.dashes ? '#65edff' : '#34415f');
+    text(ctx, '↗', 1055 + i * 31, 72, 14, i < p.dashes ? '#65edff' : '#526080', { align: 'center' });
   }
-  text(ctx, WEAPONS[p.weapon].name, 1230, 78, 10, WEAPONS[p.weapon].color, { align: 'right', weight: 800 });
+  text(ctx, WEAPONS[p.weapon].name, 1230, 78, 18, WEAPONS[p.weapon].color, { align: 'right', weight: 800 });
   const barX = 50, barY = 664, barW = 240;
-  text(ctx, 'NOVA', barX, 651, 9, '#b9a5e7', { weight: 800 });
+  text(ctx, 'NOVA', barX, 646, 17, '#b9a5e7', { weight: 800 });
   rounded(ctx, barX, barY, barW, 13, 6, 'rgba(150,142,198,.15)', 'rgba(173,163,226,.35)');
   rounded(ctx, barX + 2, barY + 2, (barW - 4) * world.nova / 100, 9, 5, world.nova >= 100 ? '#f8d88c' : '#aa8aff', null);
-  text(ctx, world.nova >= 100 ? 'Q  /  NOVA READY' : 'Q  /  NOVA', barX + barW + 14, barY + 7, 9, world.nova >= 100 ? '#ffd88a' : '#8796b3', { weight: 800 });
-  text(ctx, 'CHAIN', 978, 651, 9, '#93a3c1', { weight: 800 });
+  text(ctx, world.nova >= 100 ? 'Q  /  NOVA READY' : 'Q  /  NOVA', barX, 690, 15, world.nova >= 100 ? '#ffd88a' : '#8796b3', { weight: 800 });
+  text(ctx, 'CHAIN', 978, 647, 17, '#dae4f5', { weight: 800 });
   for (let i = 0; i < 16; i++) {
     rounded(ctx, 978 + i * 15, 662, 11, 14, 3, i < world.combo ? 'rgba(101,237,255,.34)' : 'rgba(123,140,179,.06)', i < world.combo ? '#65edff' : 'rgba(115,130,166,.22)');
   }
-  text(ctx, '×' + (world.combo || 1) + ' / 16', 1207, 651, 10, '#c9f9ff', { align: 'right', weight: 800 });
+  text(ctx, '×' + (world.combo || 1) + ' / 16', 1207, 647, 17, '#c9f9ff', { align: 'right', weight: 800 });
   drawLoadout(ctx, world);
   text(ctx, FEATURES, 640, 707, 16, '#c4cce0', { align: 'center', weight: 700 });
   if (world.boss && !world.boss.dead) drawBossBar(ctx, world.boss);
@@ -330,9 +344,9 @@ function drawLoadout(ctx, world) {
     const x = start + index * 66;
     rounded(ctx, x, top, 59, 31, 8, selected ? weapon.color + '20' : 'rgba(103,125,173,.04)', selected ? weapon.color : 'rgba(103,125,173,.2)', selected ? 1.5 : 1);
     text(ctx, String(index + 1), x + 9, top + 8, 8, unlocked ? weapon.color : '#4c5c7d', { weight: 800 });
-    text(ctx, unlocked ? weapon.short : '—', x + 33, top + 18, 10, selected ? '#fff0ca' : unlocked ? '#9bacc7' : '#4c5c7d', { align: 'center', weight: 800 });
+    text(ctx, unlocked ? weapon.short : '—', x + 33, top + 18, 15, selected ? '#fff0ca' : unlocked ? '#9bacc7' : '#4c5c7d', { align: 'center', weight: 800 });
   }
-  if (world.mode === 'playing') text(ctx, 'WASD MOVE  /  CLICK FIRE  /  SHIFT DASH  /  Q NOVA', 640, 690, 9, '#7485a5', { align: 'center', weight: 600 });
+  if (world.mode === 'playing') text(ctx, 'WASD MOVE  /  CLICK FIRE  /  SHIFT DASH  /  Q NOVA', 640, 690, 12, '#b9c9e0', { align: 'center', weight: 600 });
 }
 function drawHeart(ctx, x, y, filled, color) {
   ctx.save(); ctx.translate(x, y); ctx.scale(0.62, 0.62); ctx.beginPath();
@@ -347,8 +361,8 @@ function drawBossBar(ctx, boss) {
   rounded(ctx, x, y, w, 32, 11, 'rgba(8,10,30,.9)', 'rgba(255,255,255,.22)');
   const color = boss.color;
   rounded(ctx, x + 3, y + 21, (w - 6) * fraction, 7, 4, color, null);
-  text(ctx, boss.name, x + 17, y + 11, 12, color, { weight: 800, shadow: color, blur: 10 });
-  text(ctx, 'VOID TITAN', x + w - 14, y + 11, 9, '#f0e7d3', { align: 'right', weight: 700 });
+  text(ctx, boss.name, x + 17, y + 11, 17, color, { weight: 800, shadow: color, blur: 10 });
+  text(ctx, 'VOID TITAN', x + w - 14, y + 11, 14, '#f0e7d3', { align: 'right', weight: 700 });
 }
 function drawTitle(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.61)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
@@ -377,31 +391,31 @@ function drawChainCallout(ctx, world) {
   if (world.feel.chainTime <= 0) return;
   const depth = world.feel.chainDepth, t = world.feel.chainTime;
   ctx.save(); ctx.globalAlpha = Math.min(1, t * 2);
-  rounded(ctx, 440, 278, 400, 76, 18, '#080b22', depth >= 8 ? '#bc9155' : '#32899b', 1.5);
-  text(ctx, 'CHAIN ×' + depth + '!', 640, 305, 36, depth >= 8 ? '#fff0ca' : '#91f6ff', {
+  rounded(ctx, 440, 168, 400, 53, 14, '#080b22', depth >= 8 ? '#bc9155' : '#32899b', 1.5);
+  text(ctx, 'CHAIN ×' + depth + '!', 640, 187, 31, depth >= 8 ? '#fff0ca' : '#91f6ff', {
     align: 'center', weight: 900, shadow: depth >= 8 ? '#ffb956' : '#26dcff', blur: 12,
   });
-  text(ctx, depth >= 16 ? 'MAXIMUM RESONANCE' : depth >= 8 ? 'MEGA CHAIN' : 'KEEP THE LIGHT MOVING', 640, 335, 11, '#ffd88a', { align: 'center', weight: 800 });
+  text(ctx, depth >= 16 ? 'MAXIMUM RESONANCE' : depth >= 8 ? 'MEGA CHAIN' : 'KEEP THE LIGHT MOVING', 640, 209, 13, '#ffd88a', { align: 'center', weight: 800 });
   ctx.restore();
 }
 function drawNotices(ctx, world) {
   world.feel.notices.forEach((item, index) => {
     const alpha = Math.min(1, item.life * 2, (2.8 - item.life) * 4);
-    const width = clamp(item.text.length * 8 + 37, 170, 440), x = 640 - width / 2, y = 166 + index * 39;
+    const width = clamp(item.text.length * 9 + 28, 170, 360), x = 62, y = 170 + index * 37;
     rounded(ctx, x, y, width, 29, 12, 'rgba(7,10,29,.9)', item.color + '90');
-    text(ctx, item.text, 640, y + 15, 11, item.color, { align: 'center', alpha, weight: 800, shadow: item.color, blur: 7 });
+    text(ctx, item.text, x + width / 2, y + 15, 14, item.color, { align: 'center', alpha, weight: 800, shadow: item.color, blur: 7 });
   });
 }
 function drawMiniChallenge(ctx, world) {
-  if (world.wave < 4 || world.mode !== 'playing' || world.boss) return;
+  if (world.wave < 4 || world.mode !== 'playing' || world.boss || world.feel.chainTime > 0) return;
   const next = world.stats.maxChain >= 10 ? 'NEXT  /  ×16 CHAIN' : 'CONTRACT  /  CHAIN ×10';
-  text(ctx, next, 640, 145, 10, world.stats.maxChain >= 10 ? '#ffd88a' : '#b1bdd5', { align: 'center', weight: 700 });
+  text(ctx, next, 640, 190, 16, world.stats.maxChain >= 10 ? '#ffd88a' : '#b1bdd5', { align: 'center', weight: 700 });
 }
 function drawDraft(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.78)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
   text(ctx, 'WAVE ' + String(world.wave).padStart(2, '0') + ' CLEARED', 640, 211, 16, '#ffd88a', { align: 'center', weight: 800 });
   text(ctx, 'SHAPE YOUR CHAIN', 640, 251, 36, '#fff0ca', { align: 'center', weight: 800, shadow: '#ffd88a', blur: 18 });
-  text(ctx, 'CHOOSE ONE UPGRADE     /     ONE CHANCE EACH WAVE', 640, 283, 12, '#a8b5ce', { align: 'center', weight: 700 });
+  text(ctx, 'CHOOSE ONE UPGRADE     /     ONE CHANCE EACH WAVE', 640, 283, 17, '#a8b5ce', { align: 'center', weight: 700 });
   const cardWidth = 270, cardHeight = 223, gap = 22, startX = 213, topY = 322;
   world.draft.forEach((upgrade, index) => {
     const x = startX + index * (cardWidth + gap), highlighted = world.draftAge > 0.25;
@@ -409,19 +423,19 @@ function drawDraft(ctx, world) {
     rounded(ctx, x + 13, topY + 13, 36, 30, 9, upgrade.color + '22', upgrade.color + '66');
     text(ctx, upgrade.icon, x + 31, topY + 28, 20, upgrade.color, { align: 'center', weight: 800 });
     text(ctx, '0' + (index + 1), x + cardWidth - 17, topY + 27, 10, '#71809f', { align: 'right', weight: 800 });
-    text(ctx, upgrade.tag, x + 17, topY + 68, 9, upgrade.color, { weight: 800 });
+    text(ctx, upgrade.tag, x + 17, topY + 68, 14, upgrade.color, { weight: 800 });
     text(ctx, upgrade.name, x + 17, topY + 97, 18, '#fff0ca', { weight: 800 });
-    text(ctx, upgrade.description, x + 17, topY + 131, 12, '#eef0ee', { weight: 600 });
-    text(ctx, upgrade.detail, x + 17, topY + 153, 11, '#9daac4', { weight: 500 });
+    text(ctx, upgrade.description, x + 17, topY + 131, 15, '#eef0ee', { weight: 600 });
+    text(ctx, upgrade.detail, x + 17, topY + 157, 13, '#9daac4', { weight: 500 });
     const stack = world.mods[upgrade.id];
-    text(ctx, stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 184, 9, stack ? upgrade.color : '#8291ad', { weight: 800 });
+    text(ctx, stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 183, 13, stack ? upgrade.color : '#8291ad', { weight: 800 });
     if (highlighted) {
       rounded(ctx, x + 15, topY + 195, cardWidth - 30, 21, 8, 'rgba(101,237,255,.11)', 'rgba(101,237,255,.52)');
-      text(ctx, 'PRESS ' + (index + 1) + '  /  PICK THIS', x + cardWidth / 2, topY + 205, 9, '#c9f9ff', { align: 'center', weight: 800 });
+      text(ctx, 'PRESS ' + (index + 1) + '  /  PICK THIS', x + cardWidth / 2, topY + 205, 14, '#c9f9ff', { align: 'center', weight: 800 });
     }
   });
-  text(ctx, '1 / 2 / 3 OR CLICK A CARD TO CONTINUE', 640, 581, 11, '#c5d2e8', { align: 'center', weight: 700 });
-  text(ctx, world.lastUnlock ? 'NEW WEAPON UNLOCKED  /  ' + world.lastUnlock : 'GRAZES BUILD ×1–×8  /  CHAIN DEPTH ×1–×16', 640, 607, 11, '#65edff', { align: 'center', weight: 700 });
+  text(ctx, '1 / 2 / 3 OR CLICK A CARD TO CONTINUE', 640, 581, 17, '#c5d2e8', { align: 'center', weight: 700 });
+  text(ctx, world.lastUnlock ? 'NEW WEAPON UNLOCKED  /  ' + world.lastUnlock : 'GRAZES BUILD ×1–×8  /  CHAIN DEPTH ×1–×16', 640, 607, 16, '#65edff', { align: 'center', weight: 700 });
 }
 function drawPaused(ctx) {
   ctx.fillStyle = 'rgba(5,7,20,.78)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
@@ -431,11 +445,11 @@ function drawPaused(ctx) {
 function drawGameOver(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.84)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
   text(ctx, 'SIGNAL LOST', 640, 218, 43, '#ff8290', { align: 'center', weight: 800, shadow: '#ff506c', blur: 20 });
-  text(ctx, 'LAST LIGHT / WAVE ' + String(world.deathWave).padStart(2, '0'), 640, 258, 13, '#d5c9ae', { align: 'center', weight: 800 });
+  text(ctx, 'LAST LIGHT / WAVE ' + String(world.deathWave).padStart(2, '0'), 640, 258, 18, '#d5c9ae', { align: 'center', weight: 800 });
   rounded(ctx, 428, 281, 424, 105, 20, 'rgba(255,216,138,.08)', 'rgba(255,216,138,.48)');
-  text(ctx, 'FINAL SCORE', 640, 307, 11, '#b9ad91', { align: 'center', weight: 800 });
+  text(ctx, 'FINAL SCORE', 640, 307, 18, '#f0dab1', { align: 'center', weight: 800 });
   text(ctx, formatScore(world.score), 640, 351, 43, '#fff0ca', { align: 'center', weight: 900, shadow: '#ffd88a', blur: 20 });
-  text(ctx, 'CAUSE   /   ' + world.cause, 640, 418, 16, '#ff9ca7', { align: 'center', weight: 800, shadow: '#ff566d' });
+  text(ctx, 'CAUSE   /   ' + world.cause, 640, 418, 21, '#ff9ca7', { align: 'center', weight: 800, shadow: '#ff566d' });
   const items = [
     ['WAVES', String(world.stats.waves).padStart(2, '0')], ['MAX CHAIN', '×' + world.stats.maxChain],
     ['KILLS', String(world.stats.kills)], ['BEST RISK', '×' + world.stats.bestMultiplier], ['TITANS', String(world.stats.titans)],
@@ -443,12 +457,12 @@ function drawGameOver(ctx, world) {
   const width = 136, gap = 11, start = 640 - (items.length * width + (items.length - 1) * gap) / 2;
   items.forEach(([label, value], i) => {
     const x = start + i * (width + gap); rounded(ctx, x, 454, width, 61, 12, 'rgba(135,153,194,.07)', 'rgba(135,153,194,.24)');
-    text(ctx, label, x + width / 2, 473, 9, '#92a0bb', { align: 'center', weight: 800 });
-    text(ctx, value, x + width / 2, 495, 18, i === 1 ? '#65edff' : '#fff0ca', { align: 'center', weight: 800 });
+    text(ctx, label, x + width / 2, 473, 16, '#cbd7eb', { align: 'center', weight: 800 });
+    text(ctx, value, x + width / 2, 495, 24, i === 1 ? '#65edff' : '#fff0ca', { align: 'center', weight: 800 });
   });
   rounded(ctx, 478, 539, 324, 49, 14, 'rgba(101,237,255,.12)', 'rgba(101,237,255,.74)', 1.4);
-  text(ctx, 'PRESS R TO RESTART INSTANTLY', 640, 563, 13, '#e9fbff', { align: 'center', weight: 800 });
-  text(ctx, 'ENTER TITLE     /     GRAZE CLOSE. CHAIN FURTHER.', 640, 609, 10, '#94a3bf', { align: 'center', weight: 700 });
+  text(ctx, 'PRESS R TO RESTART INSTANTLY', 640, 563, 18, '#e9fbff', { align: 'center', weight: 800 });
+  text(ctx, 'ENTER TITLE     /     GRAZE CLOSE. CHAIN FURTHER.', 640, 609, 16, '#94a3bf', { align: 'center', weight: 700 });
 }
 function drawVictory(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.8)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);

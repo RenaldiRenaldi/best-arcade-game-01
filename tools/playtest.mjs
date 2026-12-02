@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { riskControls } from './risk-controls.mjs';
 const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright'); }
@@ -92,46 +93,61 @@ const endless = await page.evaluate(async () => {
   return { mode: w.mode, wave: w.wave, titans: w.stats.titans, lives: w.player.lives, score: w.score };
 });
 await page.evaluate(() => { window.lumen.reset(0x1a6e2026); window.lumen.start(); });
+await page.evaluate(source => { window.riskBot = new Function('return (' + source + ')')(); }, riskControls.toString());
 const captures = [];
 for (const target of ['boss', 'cover', 'draft', 'over']) {
+  let riskReplay;
+  if (target === 'cover') {
+    riskReplay = await page.evaluate(async () => {
+      const { stepWorld } = await import('./world.js');
+      const attempts = [];
+      for (let variant = 0; variant < 40; variant++) {
+        window.lumen.reset(0x1a6e2026 + Math.floor(variant / 8)); window.lumen.start();
+        const w = window.lumen.world;
+        for (let f = 0; f < 20000 && w.wave < 6 && w.mode !== 'over'; f++) stepWorld(w, 1/60, window.bot(w));
+        let firing = false, high = 1;
+        for (let f = 0; f < 15000 && w.wave === 6 && w.mode === 'playing'; f++) {
+          if (w.multiplier >= 4) firing = true;
+          const c = firing ? window.bot(w) : window.riskBot(w, variant % 8);
+          c.nova = false; c.weapon = 0; if (firing) c.dash = false;
+          stepWorld(w, 1/120, c); high = Math.max(high, w.multiplier);
+          if (w.multiplier >= 4 && w.feel.chainDepth === 16 && w.feel.chainTime > 0.6) return { variant, high, grazes: w.stats.grazes, attempts };
+        }
+        attempts.push({ variant, high, mode: w.mode, grazes: w.stats.grazes });
+      }
+      throw new Error('No genuine risk cover: ' + JSON.stringify(attempts));
+    });
+    console.log('Earned risk replay:', JSON.stringify(riskReplay));
+  }
   const state = await page.evaluate(async target => {
     const { stepWorld } = await import('./world.js');
     const w = window.lumen.world;
     const observations = [];
     let frame = 0;
     for (; frame < 60000; frame++) {
+      if (target === 'cover' && w.multiplier >= 4 && w.feel.chainDepth === 16) break;
       if (target === 'over' && w.mode === 'victory') window.lumen.continue();
       const playingDead = target === 'over' && w.wave >= 8 && w.mode === 'playing';
-      const dt = target === 'cover' && w.wave === 6 ? 1 / 240 : 1 / 60;
+      const dt = 1 / 60;
       const controls = playingDead ? {} : window.bot(w);
       if (target === 'draft' && w.mode === 'draft' && w.wave >= 6) controls.choice = undefined;
       if (target === 'boss' && w.wave === 5) controls.nova = false;
-      if (target === 'cover' && w.wave === 6) {
-        if (w.waveTime < 8) controls.fire = false;
-        if (w.waveTime < 5.5) {
-          const dx = 640 - w.player.x, dy = 410 - w.player.y, d = Math.hypot(dx, dy) || 1;
-          controls.x = d < 12 ? 0 : dx / d; controls.y = d < 12 ? 0 : dy / d;
-        }
-        controls.nova = false;
-        controls.weapon = 0;
-      }
+
       stepWorld(w, dt, controls);
-      if (target === 'cover' && w.wave === 6 && observations.at(-1)?.chain !== w.feel.chainDepth) observations.push({ time: w.waveTime, chain: w.feel.chainDepth, links: w.links.length, particles: w.particles.length, enemies: w.enemies.length });
       if (target === 'boss' && w.wave === 5 && w.boss && w.boss.hp < w.boss.maxHp * 0.8 && w.hostile.filter(s => Math.hypot(s.x - w.boss.x, s.y - w.boss.y) > 90).length > 6) break;
-      if (target === 'cover' && w.wave === 6 && w.feel.chainDepth === 16 && w.links.length >= 1 && w.particles.length > 70) break;
       if (target === 'draft' && w.mode === 'draft' && w.wave >= 6 && w.draftAge >= 0.25) break;
       if (w.mode === 'over' || w.mode === 'victory') break;
     }
     window.lumen.render();
-    return { target, frame, wave: w.wave, mode: w.mode, score: w.score, lives: w.player.lives,
+    return { target, seed: w.seed, frame, wave: w.wave, mode: w.mode, score: w.score, lives: w.player.lives,
       maxLives: w.player.maxLives, chain: w.feel.chainDepth, multiplier: w.multiplier,
       weapon: w.player.weapon, stats: w.stats, history: w.history, boss: w.boss?.name, bossHp: w.boss?.hp, observations };
   }, target);
   const names = { cover: '01-chain.jpg', boss: '02-titan.jpg', draft: '03-draft.jpg', over: '04-signal-lost.jpg' };
-  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 16 : target === 'boss' ? state.boss === 'HOLLOW STAR' : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
+  const valid = target === 'cover' ? state.wave === 6 && state.mode === 'playing' && state.chain === 16 && state.multiplier >= 4 : target === 'boss' ? state.boss === 'HOLLOW STAR' : target === 'draft' ? state.mode === 'draft' : state.mode === 'over';
   if (!valid) throw new Error('Capture condition missed: ' + JSON.stringify(state));
   const path = resolve('screenshots', names[target]);
-  await page.screenshot({ path, type: 'jpeg', quality: 89 }); captures.push({ path: 'screenshots/' + names[target], ...state });
+  await page.screenshot({ path, type: 'jpeg', quality: 89 }); captures.push({ path: 'screenshots/' + names[target], ...state, ...(riskReplay ? { riskReplay } : {}) });
 }
 writeFileSync('shots.json', JSON.stringify({ viewport: [1280, 720], source: 'Direct browser captures from deterministic input replay, no image editing or staged score.', seed: 0x1a6e2026, captures }, null, 2) + '\n');
 await page.evaluate(() => { window.lumen.manual = false; });

@@ -9,6 +9,7 @@
     {
       "path": "screenshots/02-titan.jpg",
       "target": "boss",
+      "seed": 443424806,
       "frame": 3656,
       "wave": 5,
       "mode": "playing",
@@ -56,40 +57,41 @@
         }
       ],
       "boss": "HOLLOW STAR",
-      "bossHp": 56,
+      "bossHp": 67.00000000000006,
       "observations": []
     },
     {
       "path": "screenshots/01-chain.jpg",
       "target": "cover",
-      "frame": 2692,
+      "seed": 443424806,
+      "frame": 0,
       "wave": 6,
       "mode": "playing",
-      "score": 453820,
+      "score": 537450,
       "lives": 4,
       "maxLives": 4,
       "chain": 16,
-      "multiplier": 1,
+      "multiplier": 4,
       "weapon": 0,
       "stats": {
         "kills": 206,
         "maxChain": 16,
-        "bestMultiplier": 1,
-        "grazes": 1,
+        "bestMultiplier": 4,
+        "grazes": 12,
         "dashKills": 0,
         "novaKills": 45,
         "titans": 1,
         "waves": 5,
-        "shots": 699,
-        "scoreFromChains": 430910,
+        "shots": 689,
+        "scoreFromChains": 513070,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
           18.550000000000228,
           14.750000000000313,
-          9.883333333333404
+          11.650000000000158
         ],
-        "elapsed": 75.28749999998871
+        "elapsed": 77.13333333333861
       },
       "history": [
         {
@@ -113,153 +115,54 @@
           "upgrade": "TWIN SHOT"
         }
       ],
-      "observations": [
-        {
-          "time": 0,
-          "chain": 0,
-          "links": 0,
-          "particles": 20,
-          "enemies": 0
-        },
-        {
-          "time": 8.137499999999859,
-          "chain": 1,
-          "links": 0,
-          "particles": 146,
-          "enemies": 20
-        },
-        {
-          "time": 8.224999999999854,
-          "chain": 2,
-          "links": 1,
-          "particles": 221,
-          "enemies": 19
-        },
-        {
-          "time": 8.245833333333186,
-          "chain": 4,
-          "links": 3,
-          "particles": 286,
-          "enemies": 19
-        },
-        {
-          "time": 8.329166666666515,
-          "chain": 5,
-          "links": 4,
-          "particles": 376,
-          "enemies": 20
-        },
-        {
-          "time": 8.362499999999846,
-          "chain": 6,
-          "links": 5,
-          "particles": 439,
-          "enemies": 19
-        },
-        {
-          "time": 8.424999999999843,
-          "chain": 7,
-          "links": 6,
-          "particles": 511,
-          "enemies": 20
-        },
-        {
-          "time": 8.787499999999822,
-          "chain": 8,
-          "links": 5,
-          "particles": 810,
-          "enemies": 19
-        },
-        {
-          "time": 8.874999999999817,
-          "chain": 9,
-          "links": 4,
-          "particles": 866,
-          "enemies": 18
-        },
-        {
-          "time": 8.887499999999816,
-          "chain": 10,
-          "links": 4,
-          "particles": 902,
-          "enemies": 17
-        },
-        {
-          "time": 8.908333333333148,
-          "chain": 11,
-          "links": 5,
-          "particles": 927,
-          "enemies": 16
-        },
-        {
-          "time": 8.991666666666477,
-          "chain": 12,
-          "links": 4,
-          "particles": 954,
-          "enemies": 15
-        },
-        {
-          "time": 9.004166666666476,
-          "chain": 13,
-          "links": 5,
-          "particles": 984,
-          "enemies": 14
-        },
-        {
-          "time": 9.504166666666448,
-          "chain": 14,
-          "links": 2,
-          "particles": 913,
-          "enemies": 22
-        },
-        {
-          "time": 9.620833333333108,
-          "chain": 15,
-          "links": 1,
-          "particles": 940,
-          "enemies": 21
-        },
-        {
-          "time": 9.737499999999768,
-          "chain": 16,
-          "links": 2,
-          "particles": 894,
-          "enemies": 20
-        }
-      ]
+      "observations": [],
+      "riskReplay": {
+        "variant": 1,
+        "high": 4,
+        "grazes": 12,
+        "attempts": [
+          {
+            "variant": 0,
+            "high": 4,
+            "mode": "draft",
+            "grazes": 12
+          }
+        ]
+      }
     },
     {
       "path": "screenshots/03-draft.jpg",
       "target": "draft",
-      "frame": 314,
+      "seed": 443424806,
+      "frame": 304,
       "wave": 6,
       "mode": "draft",
-      "score": 553550,
+      "score": 847950,
       "lives": 4,
       "maxLives": 4,
       "chain": 0,
-      "multiplier": 1,
+      "multiplier": 4,
       "weapon": 3,
       "stats": {
         "kills": 239,
         "maxChain": 16,
-        "bestMultiplier": 1,
-        "grazes": 1,
+        "bestMultiplier": 4,
+        "grazes": 12,
         "dashKills": 0,
-        "novaKills": 56,
+        "novaKills": 61,
         "titans": 1,
         "waves": 6,
-        "shots": 731,
-        "scoreFromChains": 524590,
+        "shots": 721,
+        "scoreFromChains": 817070,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
           18.550000000000228,
           14.750000000000313,
-          9.883333333333404,
-          14.72083333333335
+          11.650000000000158,
+          14.633333333333656
         ],
-        "elapsed": 80.27083333332176
+        "elapsed": 81.950000000005
       },
       "history": [
         {
@@ -288,10 +191,11 @@
     {
       "path": "screenshots/04-signal-lost.jpg",
       "target": "over",
-      "frame": 1914,
+      "seed": 443424806,
+      "frame": 1902,
       "wave": 8,
       "mode": "over",
-      "score": 740460,
+      "score": 1210570,
       "lives": 0,
       "maxLives": 4,
       "chain": 0,
@@ -300,24 +204,24 @@
       "stats": {
         "kills": 318,
         "maxChain": 16,
-        "bestMultiplier": 2,
-        "grazes": 6,
+        "bestMultiplier": 4,
+        "grazes": 17,
         "dashKills": 0,
-        "novaKills": 62,
+        "novaKills": 81,
         "titans": 1,
         "waves": 7,
-        "shots": 883,
-        "scoreFromChains": 702650,
+        "shots": 869,
+        "scoreFromChains": 1169440,
         "waveTimes": [
           9.566666666666721,
           12.800000000000216,
           18.550000000000228,
           14.750000000000313,
-          9.883333333333404,
-          14.72083333333335,
-          18.650000000000222
+          11.650000000000158,
+          14.633333333333656,
+          18.366666666666905
         ],
-        "elapsed": 111.9041666666533
+        "elapsed": 113.38333333333655
       },
       "history": [
         {
