@@ -1,34 +1,52 @@
-# LUMEN review handoff — round 5 signature and onboarding
+# LUMEN review handoff — round 6 distinct stages
 
-Verified game/screenshot commit: `83efd7a76ba923cc7778593a360ff4219124a65f`. The following documentation-only commit records these results; `git rev-parse HEAD` identifies the final pushed snapshot. Existing Round 5 work survived the runtime interruption and was continued, not discarded or reapplied.
+Verified game/screenshot commit: `aa5fafd32b8b2f1ec5d4456a34a3dbc6f68f1a23`. The documentation-only follow-up records these results; `git rev-parse HEAD` identifies the final pushed snapshot. No submit or seal was performed.
 
-LAST STAR is now the visual identity: its fractured amber heart is 45% larger, with a brighter warm fill and a broad amber radial glow clipped to the arena. Indigo remains the base. Warm gold replaces generic cyan UI accents; pink remains the prominent combo feedback. The player has a stronger cyan outline and retains cyan shots/dash, so it stays distinct from the heart. Eight enemy types retain their movement, HP, scoring and collision radii; their drawn silhouettes are 20% larger with heavier outlines and distinct salmon diamond / ivory dart / orange pinwheel / sage leaf / lilac orbit / gold hexagon / crimson cross / pale-grey mimic identities. Glossy circular fills are smaller so they no longer dominate the silhouette. Boss fights dim the heart itself for threat readability while retaining ambient amber light.
+## Progression and arenas
 
-The title now leads with one large, high-contrast line: SHOOT ONE SHARD — ITS BLAST CHAINS TO THE NEXT. Controls, feature footer, draft details and help text are larger and shortened. Chaincraft help uses one rule per line, without paragraphs. Draft card flavor copy is brief; the coin shop layout, prices, earning formula and purchase rules are unchanged. HUD number positions and sizes are unchanged. An old field-guide error was corrected: Darters first arrive in wave 2, not wave 1. Singular feedback reads 1 HIT.
+- Stage 1 / waves 1–5 / EMBER WAKE: indigo starfield, sparse amber dust and the original fractured LAST STAR heart. Ordinary enemy count ×1 and movement speed ×1.
+- Stage 2 / waves 6–10 / GOLDEN DEEP: broad soft golden nebula clouds, curving gold currents, large drifting peripheral gold shards, denser gold dust and a paired curling filigree border. Count ×1.25, movement speed ×1.1; mid/tough types are more common and cluster radii are ×0.8.
+- Stage 3 / waves 11–15 / PALE THRONE: pale/violet crystal field with faceted crystal buttresses along the top and bottom, angular background seams, falling diamond-shaped snow and an angular crystalline border. Count ×1.5, movement speed ×1.2; toughest types have greatest weight and cluster radii are ×0.65.
+- Stage 4 onward / ENDLESS: five waves per stage; each further stage compounds count ×1.1 and speed ×1.05, and cycles all three scenery sets. Cluster radii continue gently tightening with a safety floor. Counts round up and retain the existing wave recipe baseline. Boss escort counts scale too; boss HP/pattern logic itself is unchanged.
 
-Wave 1 now starts with seven nearby Drifters in a connected constellation. Its count, arrival time, warning duration, damage and chain rules remain unchanged. The new simulation check tests three seeds: one ordinary aimed projectile kills all seven through actual delayed chains, with visible links and no lost lives. The fresh Chrome replay confirms 1 shot, 7 kills, 7 HITS and links by 2.05 simulation seconds. This demonstrates the existing mechanic; no new mechanic or tutorial-only damage was added.
+Every chapter has a large stage-start announcement, stage number/name in the HUD and stage identity in the draft. Each fifth-wave clear adds 5,000 × stage number score and 20 coins, explicitly shown in STAGE CLEAR drafts (and the wave-10 victory screen). Rewards are paid once. The wave-1 seven-Drifter opening coordinates/timing and chain rules remain unchanged. Ordinary enemy HP, score and collision radii stay fixed; the old per-loop ordinary HP scaling is removed in favor of the requested count/speed system. All movement components, including split children, receive the stage movement factor.
 
-All four final screenshots were personally inspected at 1280px and 512px. The cover's warm heart and cyan player read separately at thumbnail size, and its real ×4 risk / ×16 chain / 16 HITS are retained. No overlapping callouts, score awards, ghost combat text, clipped shop tiles, wrong grey states or weapon/hotbar mismatch was found. Title, first-shot chain and all four guide tabs were also inspected at both sizes. Small ownership metadata remains subordinate; identity/rule/detail text is larger. The final browser rerun reproduced all four reviewed screenshots byte-for-byte by sha256 comparison. Every submitted image is 1280×720 and below 256 KiB.
+`stages.js` shares authoritative progression/composition values; `scenery.js` draws deterministic decoration without collision, state mutation or gameplay RNG. The arena rectangle is unchanged. Gold and crystal places were separately viewed at 1280px and 512px, including their start banners. Stage announcements now survive an upgrade confirmation and shop bomb activation. The mini-challenge is suppressed during announcements, preventing the overlap found during review. Floating score labels are suppressed under risk notices; the LAST STAR caption stays out of a live combo or nearby player.
 
-| Screenshot | Score | Wave | Chain banner | Risk | Lives | Weapon | HITS shown | Coins |
-| --- | ---: | ---: | --- | ---: | --- | --- | ---: | ---: |
-| screenshots/01-chain.jpg | 544,985 | 6 | ×16 | ×4 | 4/4 | PULSE | 16 | 954 |
-| screenshots/02-titan.jpg | 321,250 | 5 | ×7 | ×1 | 4/4 | RAIL | 7 | 830 |
-| screenshots/03-draft.jpg | 869,585 | 6 | cleared | ×4 | 4/4 | ORBIT | 0 | 1,123 |
-| screenshots/04-signal-lost.jpg | 1,243,740 | 8 | cleared | ×1 | 0/4 | RAIL | 0 | 1,541 |
+## Economy
 
-The cover's risk is genuinely earned through thirteen grazes; no score, hits, currency or risk value was assigned for capture. HOLLOW STAR is at approximately 77/105 HP in the boss shot. Draft shows BOMB 10 QUEUED; SHIELD 10 BUY; SLOW-TIME 30 BUY; MAGNET 50 BUY; EXTRA LIFE 100 MAX LIFE (grey at four lives). Its balance is 1,133 earned minus ten spent = 1,123. Game-over records seven cleared waves, 318 kills, best risk ×4 and one Titan, with DARTER as cause. Combat callouts are cleared on transitions; the game-over HUD chain meter displays its baseline ×1, not an active chain banner.
+Approved prices are BOMB 15 / SHIELD 15 / SLOW-TIME 40 / MAGNET 75 / EXTRA LIFE 150. Ordinary wave clear pays 5; stage clear adds 20. Kill income remains 1 + floor(capped chain depth / 4); collected diamonds remain +2. Currency is separate from score. Purchase limits, activation timing and effects are unchanged.
 
-Fresh verification after recovery:
+Fresh no-shop browser replay banks **29 after wave 1, 217 after wave 2, 1,166 after wave 6** (stage-1 clear: 800). One or two items per stage are comfortably affordable; the shop is not unusable. Honest limitation: this is still a generous economy. More spawns and tight chainable clusters offset the reduced wave bonus, so the wave-6 bank exceeds the old replay. I applied exactly the requested prices/income and did not silently tighten further. The risk-cover controller now loses two lives while earning ×4; stage difficulty is visibly higher, while the ordinary bot still wins.
 
-- 20 behavioral simulation checks pass: the previous 19 plus first-shot opening-chain coverage across three seeds.
-- Chrome wins wave 10, reaches wave 15 and defeats all three Titans, then separately loses and restarts. Movement, aim/fire, dash, pause, guide tabs and actual keyboard/click shop purchases pass. Duplicate, full-life and unaffordable purchase rules remain covered. No JavaScript errors or external requests.
-- Weapon regression is unchanged: every weapon clears 12/12 matched trials on waves 9–12; mean clear times 13.26–16.69s, NOVA LANCE 15.21s.
-- Two fresh absolute-path runs from /tmp into empty output directories exit zero and match byte-for-byte. Actual cmp confirms generated dossiers equal fresh buildDossier output. Dossier 857,126 bytes; dossier text 107,354 bytes; game source 106,291 bytes. No dossier post-processing; vendor unchanged.
-- Supplied-kit check ok:true, 14 passes, zero failures. Submission/server-only checks are reported separately by the CLI. The known kit level 91 versus server level 92 warning remains; per instruction, the kit was not refreshed. Local gitleaks is unavailable; the site's additional scan remains its responsibility.
+## Final screenshots
 
-Transcript bundle: ../lumen-transcripts.tar.gz, refreshed with --no-discover and the explicitly named original complete rollout. Original work and all resumed/recovery work append to the same file: /home/hatch/.codex/sessions/2026/12/01/rollout-2026-12-01T20-14-02-01a2333e-2c03-70d0-ba09-6847eadb6552.jsonl. There is no separate resumed file to supply a second time. No transcript was reconstructed or edited.
+All four are direct browser captures, 1280×720 and below 256 KiB, personally viewed at both 1280px and 512px after the last renderer changes. No remaining text overlap, ghost callout, mismatched currency, clipped shop tile or weapon/hotbar mismatch was found in these reviewed states. The cover shows real ×4 risk, capped ×16 chain and 16 HITS; its state is earned through simulation controls, not assigned values.
 
-OPINI: approximately 80% top-50, subjective and highly uncertain, rather than a validated probability or proof of passing an 80% gate. The distinct warm heart/cyan spark contrast now reads at thumbnail size, and the opening chain is demonstrated in one real shot. Remaining weaknesses: the arena foundation is familiar; the approved generous economy still permits early access to shop items; human difficulty/balance evidence is limited; no competitive judge result calibrates the estimate. The no-shop bot banks 34 coins after wave 1, 237 after wave 2 and 1,123 after wave 6. Those formula/prices were explicitly preserved. Passing tests and clean visual review cannot establish universal zero bugs.
+| Screenshot | Score | Wave | Stage | Chain / HITS visible | Risk | Lives | Weapon | Coins | Bytes |
+| --- | ---: | ---: | --- | --- | ---: | --- | --- | ---: | ---: |
+| screenshots/01-chain.jpg | 456,725 | 6 | 2 GOLDEN DEEP | ×16 banner / 16 HITS | ×4 | 2/4 | PULSE | 848 | 190,929 |
+| screenshots/02-titan.jpg | 306,050 | 5 | 1 EMBER WAKE | no banner / 19 HITS | ×1 | 4/4 | RAIL | 738 | 123,539 |
+| screenshots/03-draft.jpg | 871,585 | 6 | 2 GOLDEN DEEP | no banner / 0 HITS | ×4 | 2/4 | ORBIT | 1,133 | 191,213 |
+| screenshots/04-signal-lost.jpg | 1,329,280 | 8 | 2 GOLDEN DEEP | no banner / 0 HITS | ×1 | 0/4 | RAIL | 1,609 | 117,984 |
 
-Committed and pushed for the parent's independent verification. No submit or seal was performed.
+The boss shot shows HOLLOW STAR at 80/105 HP, 19 real hits and the chain meter capped at ×16; its transient CHAIN banner has expired. The draft shows BOMB 15 QUEUED, SHIELD 15 BUY, SLOW-TIME 40 BUY, MAGNET 75 BUY and EXTRA LIFE 150 BUY (correctly affordable with two of four lives). Its 1,133 balance equals 1,148 earned minus 15 spent. Game over records 7 cleared waves, 335 kills, best risk ×4, one Titan and DRIFTER as the fatal cause. Draft/over have no combat banner or floating numbers.
+
+Additional stage-boundary QA captures are `/tmp/lumen-stage-gold.png`, `/tmp/lumen-stage-pale.png`, `/tmp/lumen-stage-clear.png` and their `-512.png` counterparts. They come from the same ordinary-input bot replay. They are review aids, not extra dossier images.
+
+## Verification
+
+- 24 simulation checks pass: the previous 20 plus stage boundaries/banners/attributes, one-time clear rewards, endless compounding/palette cycling, and tougher composition/tighter formations/upgrade transition coverage.
+- Fresh Chrome integration wins wave 10, continues to wave 15 and defeats all three Titans; separately loses and restarts. Actual keyboard/mouse movement, fire, dash, pause, shop keys/clicks, duplicate/full-life blocking, activation, reset and guide tabs pass. The first ordinary shot still produces 7 kills, 7 HITS and visible links by 2.05 simulated seconds. No JavaScript errors or external requests.
+- All five weapons clear 12/12 unchanged matched trials (waves 9–12, three seeds, same upgrades/controller, no NOVA ability). Mean seconds: PULSE 16.69, SPREAD 18.44, RAIL 17.47, ORBIT 20.2, NOVA LANCE 19.17. Each reports zero lives lost in this upgraded fixture; this does not prove balance for humans or unupgraded runs.
+- Two fresh absolute-path server-style runs from /tmp into empty directories exit zero and match all output bytes. Actual cmp confirms dossier equality with a fresh buildDossier. No dossier post-processing; vendor library unchanged.
+- Dossier 949,039 bytes; source 113,770 bytes; dossier text 114,942 bytes (cap 163,840). All game source is included.
+- Supplied-kit check **ok:true / 14 pass / zero failed**. Server-only checks remain for submission. Known kit level 91 versus server level 92 warning remains, intentionally not refreshed. Local gitleaks is unavailable; built-in transcript redaction was used.
+
+## Transcript and assessment
+
+Bundle: `/home/hatch/workspace/makefun/best-arcade-game/lumen-transcripts.tar.gz`, rebuilt with --no-discover and the explicitly named complete original rollout. Original, resumed and this continued round append to the same live file: `/home/hatch/.codex/sessions/2026/12/01/rollout-2026-12-01T20-14-02-01a2333e-2c03-70d0-ba09-6847eadb6552.jsonl`. There is no separate resumed rollout for this work, so none was duplicated, fabricated or edited. The CLI parses one whole recorded session.
+
+**OPINI: approximately 82% top-50**, a subjective, uncertain estimate rather than a calibrated probability or competitive result. Distinct places and readable stage progression improve the prior borderline presentation. Remaining weaknesses: familiar arena-shooter combat, a busy high-chain cover cluster, still-generous late coin banking, and limited human play/balance evidence. The five-weapon benchmark uses strong upgrades and its perfect survival understates ordinary difficulty. Four dossier shots show stages 1 and 2; stage 3 is demonstrated in the additional QA views and source, not a fifth submitted shot. No claim of universal zero bugs or guaranteed placing is justified by these tests.
+
+Committed and pushed for the parent’s independent review. Do not submit or seal from this handoff.
