@@ -7,7 +7,7 @@
       "trials": 12,
       "clears": 12,
       "kills": 892,
-      "livesLost": 0,
+      "livesLost": -3,
       "meanSeconds": 17.64
     },
     {
@@ -15,7 +15,7 @@
       "trials": 12,
       "clears": 12,
       "kills": 923,
-      "livesLost": 0,
+      "livesLost": -3,
       "meanSeconds": 19.44
     },
     {
@@ -23,7 +23,7 @@
       "trials": 12,
       "clears": 12,
       "kills": 979,
-      "livesLost": 0,
+      "livesLost": -3,
       "meanSeconds": 18.17
     },
     {
@@ -31,7 +31,7 @@
       "trials": 12,
       "clears": 12,
       "kills": 1052,
-      "livesLost": 0,
+      "livesLost": -3,
       "meanSeconds": 22.16
     },
     {
@@ -39,7 +39,7 @@
       "trials": 12,
       "clears": 12,
       "kills": 1063,
-      "livesLost": 0,
+      "livesLost": -3,
       "meanSeconds": 20.74
     },
     {
@@ -47,7 +47,7 @@
       "trials": 12,
       "clears": 12,
       "kills": 980,
-      "livesLost": 0,
+      "livesLost": -3,
       "meanSeconds": 21.57
     },
     {
@@ -55,7 +55,7 @@
       "trials": 12,
       "clears": 12,
       "kills": 992,
-      "livesLost": 0,
+      "livesLost": -3,
       "meanSeconds": 19.13
     }
   ]

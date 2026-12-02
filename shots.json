@@ -27,9 +27,9 @@
       },
       "stageClear": null,
       "mode": "playing",
-      "score": 1685970,
+      "score": 1731360,
       "lives": 1,
-      "coins": 720,
+      "coins": 726,
       "shop": [
         {
           "item": "bomb",
@@ -58,31 +58,31 @@
         }
       ],
       "pendingItems": [],
-      "maxLives": 3,
+      "maxLives": 4,
       "chain": 4,
       "chainBannerShown": true,
       "hitsShown": 4,
       "multiplier": 1,
-      "weapon": 0,
+      "weapon": 4,
       "playerPosition": {
-        "x": 700.655090317234,
-        "y": 313.14270128614584,
-        "invulnerable": 0
+        "x": 534.6975872215705,
+        "y": 373.27777677339117,
+        "invulnerable": 1.2666666666666702
       },
       "stats": {
-        "kills": 598,
+        "kills": 611,
         "maxChain": 16,
         "maxHits": 125,
         "bestMultiplier": 2,
-        "grazes": 7,
+        "grazes": 8,
         "dashKills": 1,
         "novaKills": 61,
         "titans": 1,
         "bounties": 10,
         "waves": 9,
-        "shots": 1027,
-        "scoreFromChains": 1592250,
-        "coinsEarned": 720,
+        "shots": 1021,
+        "scoreFromChains": 1637640,
+        "coinsEarned": 726,
         "coinsSpent": 0,
         "waveTimes": [
           9.750000000000064,
@@ -95,7 +95,7 @@
           22.933333333333312,
           23.899999999999924
         ],
-        "elapsed": 171.55000000002866
+        "elapsed": 174.1000000000307
       },
       "history": [
         {
@@ -136,61 +136,67 @@
         }
       ],
       "boss": "THE MAW",
-      "bossHp": 131,
+      "bossHp": 89.33333333333343,
       "bossMaxHp": 155,
       "enemiesAlive": 8,
-      "bullets": 48,
-      "visibleLinks": 4,
+      "bullets": 46,
+      "visibleLinks": 3,
       "activeBlasts": 4,
-      "notices": [],
+      "notices": [
+        {
+          "text": "HIT BY THE MAW TAIL / ×1",
+          "color": "#ff6a7d",
+          "life": 1.7666666666666702
+        }
+      ],
       "visibleNewEnemies": [
         {
+          "type": 9,
+          "x": 127.32574774093037,
+          "y": 368.41219972324427,
+          "visibility": 1
+        },
+        {
           "type": 11,
-          "x": 218.13900609345737,
-          "y": 443.73738084587495,
+          "x": 1123.101070850461,
+          "y": 496.3950779341076,
           "visibility": 1
         },
         {
           "type": 10,
-          "x": 970.8899919284551,
-          "y": 308.5549220928002,
+          "x": 406.6852472704855,
+          "y": 247.51674293958376,
           "visibility": 1
         },
         {
           "type": 10,
-          "x": 993.9821951595397,
-          "y": 334.4845595473232,
+          "x": 399.3407876003773,
+          "y": 267.597852530401,
           "visibility": 1
         },
         {
           "type": 10,
-          "x": 960.5990001247516,
-          "y": 336.6516634095626,
+          "x": 380.5338385767873,
+          "y": 244.4571014455904,
           "visibility": 1
         },
         {
           "type": 10,
-          "x": 946.4396703860726,
-          "y": 308.8939707733112,
+          "x": 396.81091324670103,
+          "y": 217.00321136286098,
           "visibility": 1
         },
         {
           "type": 10,
-          "x": 961.795005294706,
-          "y": 292.4272764725494,
-          "visibility": 1
-        },
-        {
-          "type": 10,
-          "x": 992.308997571514,
-          "y": 288.2787561965981,
+          "x": 420.8044618817412,
+          "y": 231.87110846930227,
           "visibility": 1
         }
       ],
       "coverage": [
+        13,
         24,
-        15,
-        16
+        17
       ],
       "draft": [
         {
@@ -215,32 +221,32 @@
       "observations": [
         {
           "text": "+100",
-          "x": 594.0198816046615,
-          "y": 328.46666666666704,
+          "x": 626.0622540649882,
+          "y": 513.1283859007339,
           "size": 17,
           "width": 64.2,
-          "life": 0.666666666666666
+          "life": 0.48333333333333217
         },
         {
           "text": "+760",
-          "x": 386.14883063774465,
-          "y": 234.43091119188614,
+          "x": 365.4190480779948,
+          "y": 524.0537670615803,
           "size": 17,
           "width": 64.2,
-          "life": 0.8333333333333331
+          "life": 0.6833333333333327
         },
         {
-          "text": "+1,350",
-          "x": 611.4254850117035,
-          "y": 485.9269045414,
+          "text": "+540",
+          "x": 157.47679251855493,
+          "y": 421.6616280484813,
           "size": 17,
-          "width": 86.3,
-          "life": 0.8499999999999999
+          "width": 64.2,
+          "life": 0.8666666666666666
         },
         {
-          "text": "+720",
-          "x": 827.9345253183284,
-          "y": 491.3516316377071,
+          "text": "+360",
+          "x": 421.6301717387286,
+          "y": 335,
           "size": 17,
           "width": 64.2,
           "life": 0.9
@@ -269,7 +275,7 @@
       "stageClear": null,
       "mode": "playing",
       "score": 685785,
-      "lives": 2,
+      "lives": 3,
       "coins": 452,
       "shop": [
         {
@@ -299,7 +305,7 @@
         }
       ],
       "pendingItems": [],
-      "maxLives": 3,
+      "maxLives": 4,
       "chain": 16,
       "chainBannerShown": true,
       "hitsShown": 16,
@@ -545,7 +551,7 @@
             "variant": 0,
             "high": 2,
             "mode": "over",
-            "grazes": 19
+            "grazes": 24
           }
         ]
       }
@@ -572,7 +578,7 @@
       "stageClear": null,
       "mode": "draft",
       "score": 1090695,
-      "lives": 2,
+      "lives": 3,
       "coins": 466,
       "shop": [
         {
@@ -604,7 +610,7 @@
       "pendingItems": [
         "bomb"
       ],
-      "maxLives": 3,
+      "maxLives": 4,
       "chain": 0,
       "chainBannerShown": false,
       "hitsShown": 0,
@@ -699,7 +705,7 @@
       "path": "screenshots/04-signal-lost.jpg",
       "target": "over",
       "seed": 443424806,
-      "frame": 1672,
+      "frame": 1919,
       "wave": 8,
       "stage": {
         "name": "GOLDEN DEEP",
@@ -716,9 +722,9 @@
       },
       "stageClear": null,
       "mode": "over",
-      "score": 1395355,
+      "score": 1397455,
       "lives": 0,
-      "coins": 530,
+      "coins": 532,
       "shop": [
         {
           "item": "bomb",
@@ -747,7 +753,7 @@
         }
       ],
       "pendingItems": [],
-      "maxLives": 3,
+      "maxLives": 4,
       "chain": 0,
       "chainBannerShown": false,
       "hitsShown": 0,
@@ -759,19 +765,19 @@
         "invulnerable": 2.3
       },
       "stats": {
-        "kills": 350,
+        "kills": 355,
         "maxChain": 16,
         "maxHits": 62,
         "bestMultiplier": 4,
-        "grazes": 21,
+        "grazes": 22,
         "dashKills": 0,
         "novaKills": 26,
         "titans": 1,
         "bounties": 8,
         "waves": 7,
         "shots": 752,
-        "scoreFromChains": 1327050,
-        "coinsEarned": 545,
+        "scoreFromChains": 1329050,
+        "coinsEarned": 547,
         "coinsSpent": 15,
         "waveTimes": [
           9.750000000000064,
@@ -782,7 +788,7 @@
           21.45833333333342,
           20.36666666666679
         ],
-        "elapsed": 120.59166666666941
+        "elapsed": 124.70833333333584
       },
       "history": [
         {
@@ -814,23 +820,59 @@
           "upgrade": "RAPID FIRE"
         }
       ],
-      "enemiesAlive": 12,
+      "enemiesAlive": 19,
       "bullets": 0,
       "visibleLinks": 0,
-      "activeBlasts": 1,
+      "activeBlasts": 0,
       "notices": [],
       "visibleNewEnemies": [
         {
           "type": 8,
-          "x": 219.31223664616385,
-          "y": 379.3684095563774,
+          "x": 437.5813073453407,
+          "y": 436.0141332829354,
           "visibility": 0.3
+        },
+        {
+          "type": 10,
+          "x": 740.4677017737946,
+          "y": 295.422156045892,
+          "visibility": 1
+        },
+        {
+          "type": 10,
+          "x": 760.7069516013448,
+          "y": 306.2365889808262,
+          "visibility": 1
+        },
+        {
+          "type": 10,
+          "x": 714.5971466134885,
+          "y": 309.8925390601939,
+          "visibility": 1
+        },
+        {
+          "type": 10,
+          "x": 719.8991241891132,
+          "y": 290.34540358378325,
+          "visibility": 1
+        },
+        {
+          "type": 10,
+          "x": 724.973563348372,
+          "y": 264.79842114025365,
+          "visibility": 1
+        },
+        {
+          "type": 10,
+          "x": 751.9654211083825,
+          "y": 271.36069053109105,
+          "visibility": 1
         }
       ],
       "coverage": [
         7,
-        5,
-        0
+        11,
+        1
       ],
       "draft": [
         {

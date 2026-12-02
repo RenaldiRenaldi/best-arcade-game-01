@@ -45,7 +45,7 @@ Twelve enemies have separate shapes, colors and tells: DRIFTER pursues; DARTER t
 
 Clear waves 2/4/6/8/10/12 to unlock SPREAD / RAIL / ORBIT / NOVA LANCE / FROST / VORTEX alongside the starting PULSE. Choose one of three seeded upgrades after each wave. Stack fire rate, projectiles, chain reach, dash capacity, graze gain, shields or other combinations. A shield renews every wave. Stardust adds score, NOVA charge and coin drops scaled by the current wave.
 
-HOLLOW STAR arrives at wave 5, THE MAW at wave 10, VOID KING at wave 15, CINDER WHEEL at wave 20, and ECLIPSE CHOIR at wave 25. The five Titans rotate thereafter. CINDER WHEEL fires turning gapped rings; ECLIPSE CHOIR fires paired converging fans. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: more numerous and faster ordinary enemies in increasingly tight formations. Start with three lives; Core Blessing or an EXTRA LIFE purchase can expand capacity to four. Every death reports its cause.
+HOLLOW STAR arrives at wave 5, THE MAW at wave 10, VOID KING at wave 15, CINDER WHEEL at wave 20, and ECLIPSE CHOIR at wave 25. The five Titans rotate thereafter. CINDER WHEEL fires turning gapped rings; ECLIPSE CHOIR fires paired converging fans. Every Titan has its own pattern, rage phase, health bar and summons. A Titan kill restores a life within your capacity. Finish wave 10 to win the first loop, then continue into endless scaling: more numerous and faster ordinary enemies in increasingly tight formations. Start with three lives and a fixed four-heart cap; Core Blessing or an EXTRA LIFE purchase restores one heart. Every death reports its cause.
 
 ## Coin shop
 
@@ -86,7 +86,7 @@ Stage 2 multiplies ordinary enemy count by 1.25 and movement speed by 1.1; stage
 
 FROST fires a three-projectile cone and slows hit enemies to 45% movement speed for 1.6 seconds. VORTEX fires slow gravity seeds that pull ordinary shards into chainable clusters; Titans cannot be pulled. Both remain selectable with keys 1–7 once unlocked.
 
-Four new draft upgrades bring the total to sixteen: CHAIN LIGHTNING makes each blast reach one additional target within 130px beyond its ordinary radius; SECOND WIND revives a fatal hit once per run at one heart; GREED pays 50% more kill coins with exact fractional carry; OVERDRIVE doubles kill-driven NOVA gain at one life. CORE BLESSING explicitly shows capacity out of four and healing, independently of its purchase ranks.
+Four new draft upgrades bring the total to sixteen: CHAIN LIGHTNING makes each blast reach one additional target within 130px beyond its ordinary radius; SECOND WIND revives a fatal hit once per run at one heart; GREED pays 50% more kill coins with exact fractional carry; OVERDRIVE doubles kill-driven NOVA gain at one life. CORE BLESSING restores one heart within the shared four-heart cap; its two draft ranks count healing picks.
 
 Every wave has one named, crowned bounty shard with double its ordinary HP. Claiming it pays an additional 2,000 × stage number score and ten coins. Names rotate through ASH CROWN, DUSK RELIC, CINDER WRAITH, GILT SENTINEL and NIGHT HERALD. The wave-1 bounty arrives after the unchanged first-shot opening cluster. Bounty status and rewards are shown as transient notices.
 

@@ -1,5 +1,6 @@
 // Behavioral checks for the risk/reward rules, swept hits and endless progression.
 import assert from 'node:assert/strict';
+import { LIFE_CAP } from '../game/config.js';
 import { createWorld, startRun, stepWorld, dash, nova, continueLoop } from '../game/world.js';
 import { spawnEnemy, ENEMY_TYPES } from '../game/enemies.js';
 import { playerShot, enemyShot } from '../game/shots.js';
@@ -311,5 +312,15 @@ check('The Maw crosses both arena halves; escorts and curtains cover every edge'
     for(const b of w.hostile.filter(b=>b.cause.endsWith('CURTAIN'))) directions.add(Math.abs(b.vx)>1?(b.vx>0?'R':'L'):(b.vy>0?'D':'U'));
   }
   assert.ok(left<180 && right>1100);assert.equal(sides.size,4);assert.equal(directions.size,4);
+});
+check('All screens share a fixed four-heart cap; healing never exceeds it', () => {
+  assert.equal(LIFE_CAP,4);
+  for(const mode of ['title','playing','draft','over','victory','guide']) {
+    const w=arena();w.mode=mode;assert.equal(w.player.maxLives,LIFE_CAP);assert.equal(w.player.lives,3);
+  }
+  const blessing=UPGRADES.find(u=>u.id==='blessing');
+  assert.ok(blessing.description.includes('cap '+LIFE_CAP));assert.ok(SHOP[4].detail.endsWith('cap '+LIFE_CAP));
+  const w=arena();w.mode='draft';w.draftAge=1;w.draft=[blessing];w.player.lives=LIFE_CAP;
+  chooseUpgrade(w,0);assert.equal(w.player.lives,LIFE_CAP);assert.equal(w.player.maxLives,LIFE_CAP);
 });
 console.log(JSON.stringify({ ok: true, checks: checks.length, passed: checks }, null, 2));

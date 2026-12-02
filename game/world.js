@@ -1,6 +1,6 @@
 // Authoritative fixed-step simulation: life, scoring, chains, pickups and run state.
 // 12 enemy types · 7 weapons · 16 upgrades · 5 bosses · 10 waves/loop · chain x16 · 3 lives.
-import { ARENA, clamp, distance, segmentDistance, angleTo } from './config.js';
+import { ARENA, LIFE_CAP, clamp, distance, segmentDistance, angleTo } from './config.js';
 import { randomStream } from './random.js';
 import { createFeel, updateFeel, impact, announce, notice, clearCombatText } from './feel.js';
 import { burst, chainBurst, floatText, chainLink, trail, updateParticles } from './particles.js';
@@ -17,7 +17,7 @@ export function createWorld(audio, seed = 0x1a6e2026) {
     seed, audio, coinFraction:0, windUsed:false, bounty:null, rng: randomStream(seed), fx: randomStream(seed ^ 0x92fc), draftRng: randomStream(seed ^ 0x1f45),
     mode: 'title', time: 0, tick: 0, wave: 1, score: 0, coins: 0, shop: createShop(), best: 0, waveTime: 0, nextId: 1,
     player: { x: 640, y: 475, px: 640, py: 475, vx: 0, vy: 0, r: 11, aim: -Math.PI / 2,
-      lives: 3, maxLives: 3, invulnerable: 0, dashes: 1, dashRecharge: 0, dashTime: 0, dashX: 0, dashY: -1,
+      lives: 3, maxLives: LIFE_CAP, invulnerable: 0, dashes: 1, dashRecharge: 0, dashTime: 0, dashX: 0, dashY: -1,
       fireCooldown: 0, weapon: 0, shield: 0 },
     aim: { x: 900, y: 360 }, enemies: [], shots: [], hostile: [], particles: [], rings: [], labels: [], links: [],
     pickups: [], chainQueue: [], spawnQueue: [], mods: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),

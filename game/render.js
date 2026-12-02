@@ -1,5 +1,5 @@
 // One canvas renderer for play and title, boss, draft, victory and final-score screens.
-import { WIDTH, HEIGHT, ARENA, CORE, FEATURES, RULE, TAU, formatScore, clamp } from './config.js';
+import { WIDTH, HEIGHT, LIFE_CAP, ARENA, CORE, FEATURES, RULE, TAU, formatScore, clamp } from './config.js';
 import { ENEMY_TYPES } from './enemies.js';
 import { TITANS } from './bosses.js';
 import { WEAPONS } from './weapons.js';
@@ -398,7 +398,7 @@ function drawHud(ctx, world) {
   const best = 'BEST ' + world.stats.maxChain;
   text(ctx, best, 574, 94, 16, world.stats.maxChain >= 10 ? '#ffd88a' : '#91a0bd', { align: 'center', weight: 700 });
   text(ctx, 'LIVES', 974, 27, 17, '#dae4f5', { weight: 700 });
-  for (let i = 0; i < p.maxLives; i++) drawHeart(ctx, 1082 + i * 30, 31, i < p.lives, i < p.lives ? '#ffd082' : '#45455f');
+  for (let i = 0; i < p.maxLives; i++) drawHeart(ctx, 1067 + i * 29, 31, i < p.lives, i < p.lives ? '#ffd082' : '#45455f');
   text(ctx, p.lives + '/' + p.maxLives, 1231, 32, 26, '#fff0ca', { align: 'right', weight: 700 });
   text(ctx, 'SHIFT', 974, 75, 17, '#dae4f5', { weight: 700 });
   for (let i = 0; i < 1 + world.mods.dash; i++) {
@@ -410,14 +410,14 @@ function drawHud(ctx, world) {
   text(ctx, 'NOVA', barX, 646, 19, '#ffd88a', { weight: 800 });
   rounded(ctx, barX, barY, barW, 13, 6, 'rgba(150,142,198,.15)', 'rgba(173,163,226,.35)');
   rounded(ctx, barX + 2, barY + 2, (barW - 4) * world.nova / 100, 9, 5, world.nova >= 100 ? '#f8d88c' : '#ad874e', null);
-  text(ctx, world.nova >= 100 ? 'Q  /  NOVA READY' : 'Q  /  NOVA', barX, 690, 15, world.nova >= 100 ? '#ffd88a' : '#8796b3', { weight: 800 });
+  text(ctx, world.nova >= 100 ? 'Q  /  NOVA READY' : 'Q  /  NOVA', barX, 685, 15, world.nova >= 100 ? '#ffd88a' : '#8796b3', { weight: 800 });
   text(ctx, 'CHAIN', 978, 647, 17, '#dae4f5', { weight: 800 });
   for (let i = 0; i < 16; i++) {
     rounded(ctx, 978 + i * 15, 662, 11, 14, 3, i < world.combo ? 'rgba(255,216,138,.34)' : 'rgba(123,140,179,.06)', i < world.combo ? '#ffd88a' : 'rgba(115,130,166,.22)');
   }
   text(ctx, '×' + (world.combo || 1) + ' / 16', 1207, 647, 17, '#c9f9ff', { align: 'right', weight: 800 });
   drawLoadout(ctx, world);
-  text(ctx, FEATURES, 640, 707, 25, '#efcf9c', { align: 'center', weight: 700 });
+  text(ctx, FEATURES, 640, 703, 22, '#efcf9c', { align: 'center', weight: 700 });
   if (world.boss && !world.boss.dead) drawBossBar(ctx, world.boss);
 }
 function drawLoadout(ctx, world) {
@@ -429,7 +429,7 @@ function drawLoadout(ctx, world) {
     text(ctx, String(index + 1), x + 9, top + 8, 8, unlocked ? weapon.color : '#4c5c7d', { weight: 800 });
     text(ctx, unlocked ? weapon.short : '—', x + 33, top + 18, 15, selected ? '#fff0ca' : unlocked ? '#9bacc7' : '#4c5c7d', { align: 'center', weight: 800 });
   }
-  if (world.mode === 'playing') text(ctx, 'WASD MOVE  /  CLICK FIRE  /  SHIFT DASH  /  Q NOVA', 640, 690, 15, '#b9c9e0', { align: 'center', weight: 600 });
+  if (world.mode === 'playing') text(ctx, 'WASD MOVE  /  CLICK FIRE  /  SHIFT DASH  /  Q NOVA', 640, 685, 15, '#b9c9e0', { align: 'center', weight: 600 });
 }
 function drawHeart(ctx, x, y, filled, color) {
   ctx.save(); ctx.translate(x, y); ctx.scale(0.62, 0.62); ctx.beginPath();
@@ -529,7 +529,7 @@ function drawDraft(ctx, world) {
     text(ctx, upgrade.description, x + 17, topY + 107, 16, '#eef0ee', { weight: 600 });
     text(ctx, upgrade.detail, x + 17, topY + 131, 17, '#ddcdb5', { weight: 500 });
     const stack = world.mods[upgrade.id];
-    text(ctx, upgrade.id==='blessing' ? 'CAPACITY '+world.player.maxLives+'/4 / HEAL 1' : upgrade.id==='wind' && world.windUsed ? 'REVIVE USED THIS RUN' : stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 152, 13, stack ? upgrade.color : '#8291ad', { weight: 800 });
+    text(ctx, upgrade.id==='blessing' ? 'HEAL 1 / HEART CAP '+LIFE_CAP : upgrade.id==='wind' && world.windUsed ? 'REVIVE USED THIS RUN' : stack >= upgrade.max ? 'MAXED OUT' : 'OWNED  ' + stack + '  /  MAX  ' + upgrade.max, x + 17, topY + 152, 13, stack ? upgrade.color : '#8291ad', { weight: 800 });
     if (highlighted) {
       rounded(ctx, x + 15, topY + 163, cardWidth - 30, 21, 8, 'rgba(255,216,138,.11)', 'rgba(255,216,138,.52)');
       text(ctx, 'PRESS ' + (index + 1) + '  /  PICK THIS', x + cardWidth / 2, topY + 174, 14, '#c9f9ff', { align: 'center', weight: 800 });
@@ -580,7 +580,21 @@ function drawPaused(ctx) {
   text(ctx, 'P TO RESUME     /     R TO RESTART', 640, 371, 14, '#a9b7d1', { align: 'center' });
 }
 function drawGameOver(ctx, world) {
-  ctx.fillStyle = 'rgba(5,7,20,.84)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
+  ctx.fillStyle = 'rgba(5,7,20,.78)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);
+  // Fractured afterglow frames the final score, leaving its center quiet.
+  for (const x of [210, 1070]) {
+    const glow = ctx.createRadialGradient(x, 360, 8, x, 360, 210);
+    glow.addColorStop(0, 'rgba(255,183,73,.16)'); glow.addColorStop(1, 'rgba(255,183,73,0)');
+    ctx.fillStyle = glow; ctx.fillRect(x-210, 150, 420, 420);
+    ctx.save(); ctx.translate(x, 360); ctx.strokeStyle = 'rgba(255,209,132,.27)'; ctx.lineWidth = 2;
+    for (let i=0;i<7;i++) {
+      const a=i*TAU/7-.3, r=63+(i%3)*17;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a)*24, Math.sin(a)*24);
+      ctx.lineTo(Math.cos(a-.17)*r, Math.sin(a-.17)*r);
+      ctx.lineTo(Math.cos(a+.2)*(r+22), Math.sin(a+.2)*(r+22)); ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
   text(ctx, 'SIGNAL LOST', 640, 218, 43, '#ff8290', { align: 'center', weight: 800, shadow: '#ff506c', blur: 20 });
   text(ctx, 'LAST LIGHT / WAVE ' + String(world.deathWave).padStart(2, '0'), 640, 258, 18, '#d5c9ae', { align: 'center', weight: 800 });
   rounded(ctx, 428, 281, 424, 105, 20, 'rgba(255,216,138,.08)', 'rgba(255,216,138,.48)');
@@ -599,7 +613,7 @@ function drawGameOver(ctx, world) {
   });
   rounded(ctx, 478, 539, 324, 49, 14, 'rgba(255,216,138,.12)', 'rgba(255,216,138,.74)', 1.4);
   text(ctx, 'PRESS R TO RESTART INSTANTLY', 640, 563, 18, '#e9fbff', { align: 'center', weight: 800 });
-  text(ctx, 'ENTER TITLE     /     GRAZE CLOSE. CHAIN FURTHER.', 640, 609, 16, '#94a3bf', { align: 'center', weight: 700 });
+  text(ctx, 'THE LAST STAR WAITS. IGNITE ANOTHER CHAIN.', 640, 609, 16, '#94a3bf', { align: 'center', weight: 700 });
 }
 function drawVictory(ctx, world) {
   ctx.fillStyle = 'rgba(5,7,20,.8)'; ctx.fillRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top);

@@ -1,5 +1,5 @@
 // Sixteen stackable upgrades. The three-card draft uses a separate seeded stream.
-import { clamp } from './config.js';
+import { LIFE_CAP } from './config.js';
 import { announce, clearCombatText } from './feel.js';
 export const UPGRADES = [
   { id: 'rapid', name: 'RAPID FIRE', tag: 'OFFENSE', icon: '»', color: '#ffd88a', description: 'Fire 25% faster.', detail: 'More first strikes.', max: 4 },
@@ -13,7 +13,7 @@ export const UPGRADES = [
   { id: 'swift', name: 'SWIFT', tag: 'MOBILITY', icon: '↠', color: '#88ffbc', description: '+15% movement speed.', detail: 'Thread the gap.', max: 3 },
   { id: 'piercing', name: 'PIERCING', tag: 'OFFENSE', icon: '→', color: '#ffd88a', description: 'Shots pass through +1 enemy.', detail: 'Pierce the swarm.', max: 3 },
   { id: 'echo', name: 'CHAIN ECHO', tag: 'CHAINCRAFT', icon: '∞', color: '#f4c2a0', description: 'Every blast echoes after 0.4s.', detail: 'Catch the survivors.', max: 1 },
-  { id: 'blessing', name: 'CORE BLESSING', tag: 'DEFENSE', icon: '+', color: '#ffd88a', description: 'Capacity +1 (cap 4). Heal 1.', detail: 'At cap: heal one instead.', max: 2 },
+  { id: 'blessing', name: 'CORE BLESSING', tag: 'DEFENSE', icon: '+', color: '#ffd88a', description: 'Restore 1 heart (cap ' + LIFE_CAP + ').', detail: 'Two healing picks per run.', max: 2 },
   { id:'lightning', name:'CHAIN LIGHTNING', tag:'CHAINCRAFT', icon:'↯', color:'#ffd88a', description:'Blast jumps to one far shard.', detail:'One extra target per blast.', max:1 },
   { id:'wind', name:'SECOND WIND', tag:'DEFENSE', icon:'↺', color:'#88ffbc', description:'Revive once with 1 heart.', detail:'One return per run.', max:1 },
   { id:'greed', name:'GREED', tag:'UTILITY', icon:'$', color:'#ffd88a', description:'Earn 50% more kill coins.', detail:'Fractional coins carry over.', max:1 },
@@ -39,7 +39,7 @@ export function chooseUpgrade(world, index) {
   if (upgrade.recycled) world.nova = Math.min(100, world.nova + 20);
   else {
     world.mods[upgrade.id]++;
-    if (upgrade.id === 'blessing') { world.player.maxLives = clamp(world.player.maxLives + 1, 3, 4); world.player.lives = Math.min(world.player.maxLives, world.player.lives + 1); }
+    if (upgrade.id === 'blessing') { world.player.lives = Math.min(LIFE_CAP, world.player.lives + 1); }
     if (upgrade.id === 'dash') world.player.dashes = 1 + world.mods.dash;
     if (upgrade.id === 'shield') world.player.shield = 1;
   }

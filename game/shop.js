@@ -1,4 +1,5 @@
 // Coins buy one of each consumable per draft; spending never touches score.
+import { LIFE_CAP } from './config.js';
 import { announce, impact, notice } from './feel.js';
 export const SHOP_LAYOUT = { x: 88, y: 480, width: 208, height: 116, gap: 16 };
 export const SHOP = [
@@ -6,7 +7,7 @@ export const SHOP = [
   { id: 'shield', name: 'SHIELD', price: 15, detail: 'Next hit blocked', color: '#88ffbc' },
   { id: 'slow', name: 'SLOW-TIME', price: 40, detail: 'Foes + shots / 5s', color: '#bfa5ff' },
   { id: 'magnet', name: 'MAGNET', price: 75, detail: 'Pull gold all wave', color: '#e5c394' },
-  { id: 'life', name: 'EXTRA LIFE', price: 150, detail: '+1 heart / cap 4', color: '#ffd88a' },
+  { id: 'life', name: 'EXTRA LIFE', price: 150, detail: '+1 heart / cap ' + LIFE_CAP, color: '#ffd88a' },
 ];
 // Early drops are unchanged; later coins use exact fractional carry, never random loss.
 export function dropCoins(world,amount) {
@@ -21,7 +22,7 @@ export function createShop() {
 export function shopStatus(world, index) {
   const item = SHOP[index];
   if (!item) return 'UNAVAILABLE';
-  if (item.id === 'life' && world.player.lives >= 4) return 'MAX LIFE';
+  if (item.id === 'life' && world.player.lives >= LIFE_CAP) return 'MAX LIFE';
   if (world.shop.bought.includes(item.id)) return item.id === 'life' ? 'HEALED' : 'QUEUED';
   if (world.coins < item.price) return 'NEED COINS';
   return 'BUY';
@@ -32,7 +33,7 @@ export function buyItem(world, index) {
   world.coins -= item.price; world.stats.coinsSpent += item.price;
   world.shop.bought.push(item.id);
   if (item.id === 'life') {
-    world.player.lives++; world.player.maxLives = Math.max(world.player.maxLives, world.player.lives);
+    world.player.lives = Math.min(LIFE_CAP, world.player.lives + 1);
   } else world.shop.pending.push(item.id);
   world.shop.history.push({ wave: world.wave, item: item.id, price: item.price, balance: world.coins });
   world.audio.effect('draft'); return true;
