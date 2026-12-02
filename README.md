@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/best-arcade-game-20261201-2000/RenaldiRenaldi/best-arcade-game-01/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 [![reward](https://make.fun/badge/best-arcade-game-20261201-2000/RenaldiRenaldi/best-arcade-game-01/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 
-**SHOOT OR DASH INTO SHARDS — KILLS EXPLODE AND CHAIN.**
+**SHOOT ONE SHARD — ITS BLAST CHAINS TO THE NEXT.**
 
-You are LUMEN, a spark defending the last star-core. Let the void gather, ignite one shard, and follow the detonation through the swarm. Fly close to danger to build a risk multiplier; spend your charged NOVA for safety at half score.
+You are LUMEN, a cyan spark defending the LAST STAR, a fractured amber heart that lights the indigo arena. Let the void gather, ignite one shard, and follow the detonation through the swarm. Fly close to danger to build a risk multiplier; spend your charged NOVA for safety at half score.
 
 **8 enemy types · 5 weapons · 12 upgrades · 3 bosses · 10 waves per loop · combo to ×16 · risk to ×8 · 3 starting lives.**
 
@@ -39,7 +39,7 @@ Open http://127.0.0.1:8080 in desktop Chrome. Any static HTTP server can serve `
 
 ## Build your chain
 
-Every kill starts a delayed radial detonation. Chained kills raise the combo up to ×16; keep a kill streak alive within three seconds. Graze each enemy or bullet once to build risk from ×1 to ×8. Taking damage resets risk. A wave begins with a new chain.
+The first wave opens with seven connected Drifters: one aimed shot demonstrates the chain. Every kill starts a delayed radial detonation. Chained kills raise the combo up to ×16; keep a kill streak alive within three seconds. Graze each enemy or bullet once to build risk from ×1 to ×8. Taking damage resets risk. A wave begins with a new chain.
 
 Eight enemies have separate shapes, colors and tells: DRIFTER pursues; DARTER telegraphs a lunge; SPINNER curves and splits; WEAVER sways; ORBITER circles and fires orbs; SPLITTER creates Darters; SNIPER telegraphs an aimed bolt; MIMIC mirrors your movement. New arrivals show warning rings before becoming dangerous.
 

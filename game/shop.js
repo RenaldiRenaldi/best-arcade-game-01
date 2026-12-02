@@ -5,7 +5,7 @@ export const SHOP = [
   { id: 'bomb', name: 'BOMB', price: 10, detail: 'First foes explode', color: '#ffad69' },
   { id: 'shield', name: 'SHIELD', price: 10, detail: 'Next hit blocked', color: '#88ffbc' },
   { id: 'slow', name: 'SLOW-TIME', price: 30, detail: 'Foes + shots / 5s', color: '#bfa5ff' },
-  { id: 'magnet', name: 'MAGNET', price: 50, detail: 'Pull gold all wave', color: '#65edff' },
+  { id: 'magnet', name: 'MAGNET', price: 50, detail: 'Pull gold all wave', color: '#e5c394' },
   { id: 'life', name: 'EXTRA LIFE', price: 100, detail: '+1 heart / cap 4', color: '#ffd88a' },
 ];
 export function createShop() {

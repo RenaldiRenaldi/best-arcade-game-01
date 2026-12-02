@@ -28,6 +28,20 @@ await page.mouse.move(950, 280); await page.mouse.down(); await page.waitForTime
 if (await page.evaluate(() => window.lumen.world.stats.shots) < 1) throw new Error('Mouse fire failed');
 await page.mouse.click(950, 280, { button: 'right' }); await page.waitForTimeout(60);
 if (await page.evaluate(() => window.lumen.world.player.dashes) !== 0) throw new Error('Right-click dash failed');
+const onboarding = await page.evaluate(async () => {
+  const { stepWorld } = await import('./world.js');
+  window.lumen.manual = true; window.lumen.reset(0x1a6e2026); window.lumen.start();
+  const w=window.lumen.world;
+  for(let i=0;i<100;i++) stepWorld(w,1/60,{});
+  const target=w.enemies.reduce((best,e)=>Math.hypot(e.x-w.player.x,e.y-w.player.y)<Math.hypot(best.x-w.player.x,best.y-w.player.y)?e:best);
+  stepWorld(w,1/60,{fire:true,aim:{x:target.x,y:target.y}});
+  let linkSeen=false;
+  for(let i=0;i<60;i++) { stepWorld(w,1/60,{}); linkSeen ||= w.links.length>0; if(w.chainHits>=7) break; }
+  window.lumen.render();
+  return { seconds:w.stats.elapsed,shots:w.stats.shots,kills:w.stats.kills,hits:w.chainHits,links:linkSeen };
+});
+if(onboarding.shots!==1 || onboarding.kills!==7 || !onboarding.links || onboarding.seconds>=10) throw new Error('First-shot chain onboarding failed: '+JSON.stringify(onboarding));
+await page.screenshot({path:'/tmp/lumen-onboarding.png'});
 const result = await page.evaluate(async () => {
   const { stepWorld } = await import('./world.js');
   window.lumen.manual = true;
@@ -187,10 +201,10 @@ await page.keyboard.press('r'); await page.waitForTimeout(70);
 if (await page.evaluate(() => window.lumen.world.mode !== 'playing' || window.lumen.world.score !== 0 || window.lumen.world.player.lives !== 3)) throw new Error('Restart after loss failed');
 await page.keyboard.press('h'); await page.waitForTimeout(70);
 if (await page.evaluate(() => window.lumen.world.mode !== 'guide')) throw new Error('Field guide did not open');
-for (const tab of ['1', '2', '3', '4']) { await page.keyboard.press(tab); await page.waitForTimeout(25); }
+for (const tab of ['1', '2', '3', '4']) { await page.keyboard.press(tab); await page.waitForTimeout(40); await page.screenshot({path:'/tmp/lumen-guide-'+tab+'.png'}); }
 await page.keyboard.press('Escape'); await page.waitForTimeout(60);
 const report = { ok: errors.length === 0 && result.mode === 'victory' && endless.titans >= 3,
-  result, endless, ui: ['Enter start', 'W movement', 'mouse aim and fire', 'right-click dash', 'P pause/resume', 'R restart after loss', 'H field guide and tabs'],
+  result, endless, onboarding, ui: ['Enter start', 'W movement', 'mouse aim and fire', 'right-click dash', 'P pause/resume', 'R restart after loss', 'H field guide and tabs'],
   shopUI: { before:shopBefore, bought:shopBought, active:shopActive }, errors, externalRequests: requests.filter(url => !url.startsWith('http://127.0.0.1:8080')),
   captures: captures.map(({ observations, history, stats, ...state }) => ({ ...state, kills: stats.kills, wavesCleared: stats.waves })) };
 writeFileSync('playtest-results.json', JSON.stringify(report, null, 2) + '\n');

@@ -4,12 +4,12 @@
   "differentWorkingDirectory": "/tmp",
   "byteIdentical": true,
   "dossierMatchesFreshBuild": true,
-  "dossierBytes": 817993,
-  "sourceBytes": 106742,
+  "dossierBytes": 857126,
+  "sourceBytes": 106291,
   "sourceFiles": 17,
-  "dossierTextBytes": 107805,
+  "dossierTextBytes": 107354,
   "outputDirectories": [
-    "/tmp/lumen-output-a-rg3aOU",
-    "/tmp/lumen-output-b-3JHVt4"
+    "/tmp/lumen-output-a-IAqaQD",
+    "/tmp/lumen-output-b-I7uHfu"
   ]
 }

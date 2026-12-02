@@ -111,10 +111,10 @@ export function graze(world, source) {
   if (world.player.invulnerable > 0 || world.player.dashTime > 0) return;
   world.stats.grazes++; world.grazeCharge += 0.25 * (1 + world.mods.graze * 0.5); world.grazeDecay = 7;
   if (world.grazeCharge >= 1 && world.multiplier < 8) {
-    world.grazeCharge -= 1; world.multiplier++; notice(world, 'RISK MULTIPLIER ×' + world.multiplier, '#65edff');
+    world.grazeCharge -= 1; world.multiplier++; notice(world, 'RISK MULTIPLIER ×' + world.multiplier, '#ffd88a');
   }
   world.stats.bestMultiplier = Math.max(world.stats.bestMultiplier, world.multiplier);
-  floatText(world, source.x, source.y - 15, 'GRAZE', '#65edff', 13); world.audio.effect('graze');
+  floatText(world, source.x, source.y - 15, 'GRAZE', '#ffd88a', 13); world.audio.effect('graze');
 }
 export function hitPlayer(world, cause, source) {
   const p = world.player;

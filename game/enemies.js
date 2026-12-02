@@ -3,14 +3,14 @@ import { ARENA, CORE, COLORS, TAU, clamp, angleTo, distance } from './config.js'
 import { trail } from './particles.js';
 import { enemyShot } from './shots.js';
 export const ENEMY_TYPES = [
-  { name: 'DRIFTER', color: COLORS.pink, sides: 4, radius: 18, hp: 1, speed: 46, score: 100, intro: 1, hint: 'Slow pursuit. Cluster them before you fire.' },
-  { name: 'DARTER', color: COLORS.cyan, sides: 3, radius: 16, hp: 1, speed: 72, score: 150, intro: 1, hint: 'A straight-line lunge after its white flash.' },
-  { name: 'SPINNER', color: COLORS.orange, sides: 8, radius: 18, hp: 2, speed: 44, score: 200, intro: 2, hint: 'Curves toward you; breaks into two Drifters.' },
-  { name: 'WEAVER', color: COLORS.green, sides: 5, radius: 15, hp: 1, speed: 61, score: 180, intro: 2, hint: 'Sways across your aim. Lead the head.' },
-  { name: 'ORBITER', color: COLORS.purple, sides: 16, radius: 19, hp: 3, speed: 38, score: 250, intro: 3, hint: 'Circles the core and launches slow orbs.' },
-  { name: 'SPLITTER', color: COLORS.gold, sides: 6, radius: 21, hp: 3, speed: 39, score: 300, intro: 3, hint: 'Breaks into three fast Darters. Dash the fragments.' },
-  { name: 'SNIPER', color: COLORS.red, sides: 4, radius: 17, hp: 2, speed: 42, score: 300, intro: 4, hint: 'Red sightline, then one aimed bolt. Move sideways.' },
-  { name: 'MIMIC', color: '#e1eaff', sides: 7, radius: 18, hp: 2, speed: 57, score: 350, intro: 5, hint: 'Mirrors your motion while creeping closer.' },
+  { name: 'DRIFTER', color: '#ed7960', sides: 4, radius: 18, hp: 1, speed: 46, score: 100, intro: 1, hint: 'Slow pursuit. Shoot the cluster.' },
+  { name: 'DARTER', color: '#fff1ce', sides: 3, radius: 16, hp: 1, speed: 72, score: 150, intro: 2, hint: 'White flash, then a fast lunge.' },
+  { name: 'SPINNER', color: '#ffad4d', sides: 8, radius: 18, hp: 2, speed: 44, score: 200, intro: 2, hint: 'Curves. Splits into two Drifters.' },
+  { name: 'WEAVER', color: '#b8db87', sides: 5, radius: 15, hp: 1, speed: 61, score: 180, intro: 2, hint: 'Sways sideways. Lead your aim.' },
+  { name: 'ORBITER', color: '#b9a7dc', sides: 16, radius: 19, hp: 3, speed: 38, score: 250, intro: 3, hint: 'Orbits. Fires slow orbs.' },
+  { name: 'SPLITTER', color: COLORS.gold, sides: 6, radius: 21, hp: 3, speed: 39, score: 300, intro: 3, hint: 'Splits into three Darters.' },
+  { name: 'SNIPER', color: COLORS.red, sides: 4, radius: 17, hp: 2, speed: 42, score: 300, intro: 4, hint: 'Red sightline. Dodge sideways.' },
+  { name: 'MIMIC', color: '#cbd6e1', sides: 7, radius: 18, hp: 2, speed: 57, score: 350, intro: 5, hint: 'Mirrors your moves in reverse.' },
 ];
 export function spawnEnemy(world, type, x, y, options = {}) {
   if (world.enemies.length > 180) return null;

@@ -27,6 +27,22 @@ check('Seeded simulation repeats independently of visual randomness', () => {
   assert.equal(run(), run());
   const a = randomStream(42), b = randomStream(42); for (let i = 0; i < 100; i++) assert.equal(a.next(), b.next());
 });
+check('The first real shot demonstrates a connected seven-shard opening chain', () => {
+  for (const seed of [1729, 42, 0x1a6e2026]) {
+    const w = createWorld(sound, seed); startRun(w);
+    const opening = w.spawnQueue.slice(0, 7);
+    assert.equal(new Set(opening.map(e => e.at)).size, 1);
+    for (const e of opening) assert.ok(opening.some(other => e !== other && Math.hypot(e.x-other.x,e.y-other.y) < 75));
+    advance(w, 100); assert.equal(w.enemies.length, 7);
+    assert.ok(w.enemies.every(e => e.warning <= 0));
+    const target = w.enemies.reduce((best,e) => Math.hypot(e.x-w.player.x,e.y-w.player.y) < Math.hypot(best.x-w.player.x,best.y-w.player.y) ? e : best);
+    stepWorld(w, 1/60, { fire:true, aim:{x:target.x,y:target.y} });
+    let linksSeen = 0;
+    for (let i=0;i<60;i++) { stepWorld(w,1/60,{}); linksSeen = Math.max(linksSeen,w.links.length); }
+    assert.equal(w.stats.shots, 1); assert.equal(w.stats.kills, 7);
+    assert.equal(w.chainHits, 7); assert.ok(linksSeen >= 1); assert.equal(w.player.lives, 3);
+  }
+});
 check('One detonation propagates to thirteen clustered enemies', () => {
   const w = arena(); w.player.x = 70; w.player.y = 600;
   const first = spawnEnemy(w, 0, 270, 300, { instant: true, speed: 0 });

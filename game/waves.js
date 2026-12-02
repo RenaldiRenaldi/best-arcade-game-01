@@ -30,6 +30,10 @@ export function beginWave(world) {
     } else {
       x = i % 2 ? 90 : 1190; y = 155 + within * 64;
     }
+    // A connected opening constellation teaches chaining with the first real kill.
+    if (world.wave === 1 && i < 7) {
+      const a = i / 7 * TAU; x = 850 + Math.cos(a) * 64; y = 350 + Math.sin(a) * 54;
+    }
     let type = world.rng.int(0, maxType);
     if (world.wave === 2 && i % 3 === 0) type = 2;
     world.spawnQueue.push({ at: 0.7 + group * (world.wave === 1 ? 3.3 : 2.8), type, x: clamp(x, 75, 1205), y: clamp(y, 153, 600) });
