@@ -350,14 +350,23 @@ function drawEffects(ctx, world) {
   }
   ctx.restore();
 }
-function drawCombatLabels(ctx, world) {
-  if (world.mode === 'playing') for (const label of world.labels) {
-    if(Math.hypot(label.x-world.player.x,label.y-world.player.y)<55) continue;
+// This view selects awards without consuming labels or changing any run state.
+export function visibleCombatLabels(world) {
+  if (world.mode !== 'playing') return [];
+  return world.labels.filter(label => {
+    if (label.life <= 0 || Math.hypot(label.x-world.player.x,label.y-world.player.y)<55) return false;
     if (world.feel.notices.some((item,index) => {
       const width=clamp(item.text.length*9+28,170,360), y=170+index*37;
       return label.x+label.width/2>45 && label.x-label.width/2<80+width && label.y+label.size>y-14 && label.y-label.size<y+43;
-    })) continue;
-    if (label.x + label.width / 2 > 420 && label.x - label.width / 2 < 980 && label.y + label.size > 140 && label.y - label.size < 310) continue;
+    })) return false;
+    if (label.x+label.width/2>420 && label.x-label.width/2<980 && label.y+label.size>140 && label.y-label.size<310) return false;
+    if (label.x+label.width/2>560 && label.x-label.width/2<720 && label.y+label.size>305 && label.y-label.size<463) return false;
+    return true;
+  }).map((label,index)=>({label,index,value:(Number(label.text.replace(/[^0-9]/g,''))||0)*(0.65+0.35*clamp(label.life/label.max,0,1))}))
+    .sort((a,b)=>b.value-a.value || b.index-a.index).slice(0,5).map(item=>item.label);
+}
+function drawCombatLabels(ctx, world) {
+  for (const label of visibleCombatLabels(world)) {
     text(ctx, label.text, label.x, label.y, label.size, label.color, { align: 'center', alpha: clamp(label.life / 0.35, 0, 1), stroke: '#080b1b', strokeWidth: 6, shadow: label.color, blur: 3 });
   }
 }

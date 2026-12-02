@@ -1,5 +1,6 @@
 // Behavioral checks for the risk/reward rules, swept hits and endless progression.
 import assert from 'node:assert/strict';
+import { visibleCombatLabels } from '../game/render.js';
 import { LIFE_CAP } from '../game/config.js';
 import { createWorld, startRun, stepWorld, dash, nova, continueLoop } from '../game/world.js';
 import { spawnEnemy, ENEMY_TYPES } from '../game/enemies.js';
@@ -322,5 +323,17 @@ check('All screens share a fixed four-heart cap; healing never exceeds it', () =
   assert.ok(blessing.description.includes('cap '+LIFE_CAP));assert.ok(SHOP[4].detail.endsWith('cap '+LIFE_CAP));
   const w=arena();w.mode='draft';w.draftAge=1;w.draft=[blessing];w.player.lives=LIFE_CAP;
   chooseUpgrade(w,0);assert.equal(w.player.lives,LIFE_CAP);assert.equal(w.player.maxLives,LIFE_CAP);
+});
+check('Draw-only award cap preserves every score and coin payout and all label state', () => {
+  const a=arena(),b=arena();
+  for(let i=0;i<16;i++) {
+    for(const w of [a,b]) w.damageEnemy(spawnEnemy(w,0,100+(i%4)*280,350+Math.floor(i/4)*65,{instant:true,speed:0}),1);
+    const before=JSON.stringify(a);const shown=visibleCombatLabels(a);
+    assert.ok(shown.length<=5);assert.equal(JSON.stringify(a),before);
+  }
+  assert.ok(a.labels.length>5);assert.equal(a.score,b.score);assert.equal(a.coins,b.coins);
+  assert.equal(a.coins,44);assert.equal(a.stats.kills,16);assert.ok(a.score>0);
+  assert.deepEqual(a.stats,b.stats);assert.deepEqual(a.labels,b.labels);
+  for(const mode of ['draft','over','title']) {a.mode=mode;assert.deepEqual(visibleCombatLabels(a),[]);}
 });
 console.log(JSON.stringify({ ok: true, checks: checks.length, passed: checks }, null, 2));
