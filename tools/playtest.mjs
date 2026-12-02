@@ -135,7 +135,7 @@ for (const target of ['boss', 'cover', 'draft', 'over']) {
           const clear=!(w.player.x>400 && w.player.x<980 && w.player.y<310);
           const focus=w.boss && w.boss.x>370 && w.boss.x<910 && w.boss.y>310 && w.boss.y<535 && Math.hypot(w.boss.x-640,w.boss.y-377)>115 && Math.hypot(w.boss.x-w.player.x,w.boss.y-w.player.y)>110;
           if((!preferNova || novaRing) && focus && enemies.length>=6 && w.rings.filter(r=>r.blast).length<=7 && w.boss.hp<w.boss.maxHp*.99 && w.hostile.length>=30 && w.rings.filter(r=>r.blast).length>=3 && w.links.length>=2 && w.feel.chainTime>.4 && types.size>=1 && coverage.every(n=>n>=6) && clear) {
-            window.bossReady=true;window.bossReplay={novaPreferred:true,novaCaptured:!!novaRing,variant,delay,weapon:c.weapon,coverage,attempts};return window.bossReplay;
+            window.bossReady=true;window.bossReplay={novaPreferred:true,novaCaptured:!!novaRing,variant,delay,weapon:c.weapon,coverage,novaSearch:{attempts:attempts.filter(a=>a.preferNova).length,detonations:attempts.filter(a=>a.detonated).length,visibleFrames:attempts.reduce((n,a)=>n+a.novaFrames,0),maxBullets:Math.max(0,...attempts.map(a=>a.maxNovaBullets))}};return {...window.bossReplay,attempts};
           }
         }
         attempts.push({preferNova,variant,mode:w.mode,age:w.boss?.age,detonated,novaFrames,maxNovaBullets,maxNovaEnemies});
